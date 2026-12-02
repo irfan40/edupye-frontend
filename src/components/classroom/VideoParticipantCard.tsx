@@ -93,7 +93,10 @@ export const VideoParticipantCard: React.FC<VideoParticipantCardProps> = ({
     participant.stream &&
       participant.stream.getVideoTracks().some((t) => t.enabled && t.readyState !== 'ended')
   );
-  const isVideoOff = participant.isVideoMuted || !participant.stream || !hasLiveVideoTrack;
+  const isVideoOff =
+    (!participant.isScreenSharing && participant.isVideoMuted) ||
+    !participant.stream ||
+    !hasLiveVideoTrack;
 
   return (
     <div
@@ -113,9 +116,11 @@ export const VideoParticipantCard: React.FC<VideoParticipantCardProps> = ({
         autoPlay
         playsInline
         muted={isLocal}
-        className={`w-full h-full object-cover transition-opacity duration-200 ${
-          isVideoOff ? 'opacity-0 absolute pointer-events-none' : 'opacity-100'
-        } ${isLocal ? 'scale-x-[-1]' : ''}`}
+        className={`w-full h-full transition-opacity duration-200 ${
+          participant.isScreenSharing ? 'object-contain bg-black' : 'object-cover'
+        } ${isVideoOff ? 'opacity-0 absolute pointer-events-none' : 'opacity-100'} ${
+          isLocal && !participant.isScreenSharing ? 'scale-x-[-1]' : ''
+        }`}
       />
 
       {/* Browser Autoplay Blocked Banner */}
@@ -196,7 +201,13 @@ export const VideoParticipantCard: React.FC<VideoParticipantCardProps> = ({
             </button>
           )}
 
-          {participant.connectionState === 'connected' && !hasLiveVideoTrack && (
+          {participant.isScreenSharing && (
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-slate-950 backdrop-blur-xs flex items-center gap-1 shadow-sm animate-pulse">
+              <span>🖥️ Screen Share</span>
+            </span>
+          )}
+
+          {participant.connectionState === 'connected' && !hasLiveVideoTrack && !participant.isScreenSharing && (
             <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-600/80 text-white backdrop-blur-xs flex items-center gap-1">
               <Mic className="w-2.5 h-2.5" />
               Audio Only

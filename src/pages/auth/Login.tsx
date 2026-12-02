@@ -100,7 +100,7 @@ export default function Login() {
         navigate('/onboarding/researcher');
       }
     } else {
-      navigate('/student/home');
+      navigate('/student/dashboard');
     }
   };
 

@@ -12,6 +12,7 @@ export interface PublicLinksConfig {
   supportEmail: string;
   enterpriseEmail: string;
   phoneNumbers: string[];
+  whatsappNumber: string;
   socialLinks: {
     platform: string;
     url: string | null;
@@ -28,6 +29,7 @@ export const publicLinksConfig: PublicLinksConfig = {
   supportEmail: 'support@edupye.com',
   enterpriseEmail: 'enterprise@edupye.com',
   phoneNumbers: ['+1 (800) 450-EDUPYE', '+91 (80) 4120-PYE'],
+  whatsappNumber: '918041207930',
   socialLinks: [
     {
       platform: 'LinkedIn',

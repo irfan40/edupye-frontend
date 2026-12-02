@@ -41,12 +41,16 @@ export interface CanvasElement {
   heightBox?: number;
   image?: HTMLImageElement;
   imageDataUrl?: string;
+  baseWidth?: number;
+  baseHeight?: number;
 }
 
 export function cloneElement(el: CanvasElement): CanvasElement {
   return {
     ...el,
     points: el.points ? el.points.map((p) => ({ ...p })) : undefined,
+    baseWidth: el.baseWidth,
+    baseHeight: el.baseHeight,
   };
 }
 
@@ -123,7 +127,18 @@ export function getElementBounds(el: CanvasElement): {
   return { minX: 0, minY: 0, maxX: 0, maxY: 0, width: 0, height: 0 };
 }
 
-export function hitTestElement(el: CanvasElement, px: number, py: number): boolean {
+export function hitTestElement(el: CanvasElement, px: number, py: number, curWidth?: number, curHeight?: number): boolean {
+  let testX = px;
+  let testY = py;
+  if (curWidth && curHeight && el.baseWidth && el.baseHeight && el.baseWidth > 0 && el.baseHeight > 0) {
+    const scaleX = curWidth / el.baseWidth;
+    const scaleY = curHeight / el.baseHeight;
+    if (scaleX > 0 && scaleY > 0) {
+      testX = px / scaleX;
+      testY = py / scaleY;
+    }
+  }
+
   // 1. Box / Image / Rect / Circle
   if (
     el.x !== undefined &&
@@ -141,14 +156,14 @@ export function hitTestElement(el: CanvasElement, px: number, py: number): boole
       const rx = radiusX + tolerance;
       const ry = radiusY + tolerance;
       if (rx <= 0 || ry <= 0) return false;
-      const norm = Math.pow((px - centerX) / rx, 2) + Math.pow((py - centerY) / ry, 2);
+      const norm = Math.pow((testX - centerX) / rx, 2) + Math.pow((testY - centerY) / ry, 2);
       return norm <= 1;
     }
     return (
-      px >= bounds.minX - tolerance &&
-      px <= bounds.maxX + tolerance &&
-      py >= bounds.minY - tolerance &&
-      py <= bounds.maxY + tolerance
+      testX >= bounds.minX - tolerance &&
+      testX <= bounds.maxX + tolerance &&
+      testY >= bounds.minY - tolerance &&
+      testY <= bounds.maxY + tolerance
     );
   }
 
@@ -157,17 +172,17 @@ export function hitTestElement(el: CanvasElement, px: number, py: number): boole
     const p1 = el.points[0];
     const p2 = el.points[1];
     const tolerance = Math.max(8, el.width + 4);
-    return distToSegment(px, py, p1.x, p1.y, p2.x, p2.y) <= tolerance;
+    return distToSegment(testX, testY, p1.x, p1.y, p2.x, p2.y) <= tolerance;
   }
 
   // 3. Freehand pen / highlighter / eraser
   if (el.points && el.points.length > 0) {
     const tolerance = Math.max(8, el.width + 4);
     if (el.points.length === 1) {
-      return Math.hypot(px - el.points[0].x, py - el.points[0].y) <= tolerance;
+      return Math.hypot(testX - el.points[0].x, testY - el.points[0].y) <= tolerance;
     }
     for (let i = 0; i < el.points.length - 1; i++) {
-      if (distToSegment(px, py, el.points[i].x, el.points[i].y, el.points[i + 1].x, el.points[i + 1].y) <= tolerance) {
+      if (distToSegment(testX, testY, el.points[i].x, el.points[i].y, el.points[i + 1].x, el.points[i + 1].y) <= tolerance) {
         return true;
       }
     }
@@ -179,10 +194,10 @@ export function hitTestElement(el: CanvasElement, px: number, py: number): boole
     const bounds = getElementBounds(el);
     const tolerance = 6;
     return (
-      px >= bounds.minX - tolerance &&
-      px <= bounds.maxX + tolerance &&
-      py >= bounds.minY - tolerance &&
-      py <= bounds.maxY + tolerance
+      testX >= bounds.minX - tolerance &&
+      testX <= bounds.maxX + tolerance &&
+      testY >= bounds.minY - tolerance &&
+      testY <= bounds.maxY + tolerance
     );
   }
 
@@ -213,11 +228,21 @@ export function getHandlesForElement(el: CanvasElement): Array<{ type: ResizeHan
   return [];
 }
 
-export function hitTestHandles(el: CanvasElement, px: number, py: number): ResizeHandle | null {
+export function hitTestHandles(el: CanvasElement, px: number, py: number, curWidth?: number, curHeight?: number): ResizeHandle | null {
+  let testX = px;
+  let testY = py;
+  if (curWidth && curHeight && el.baseWidth && el.baseHeight && el.baseWidth > 0 && el.baseHeight > 0) {
+    const scaleX = curWidth / el.baseWidth;
+    const scaleY = curHeight / el.baseHeight;
+    if (scaleX > 0 && scaleY > 0) {
+      testX = px / scaleX;
+      testY = py / scaleY;
+    }
+  }
   const handles = getHandlesForElement(el);
   const handleRadius = 9;
   for (const h of handles) {
-    if (Math.hypot(px - h.x, py - h.y) <= handleRadius) {
+    if (Math.hypot(testX - h.x, testY - h.y) <= handleRadius) {
       return h.type;
     }
   }
@@ -296,7 +321,7 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   // History stacks
-  const [elements, setElements] = useState<CanvasElement[]>([]);
+  const [elements, setElements] = useState<CanvasElement[]>(() => initialElements || remoteElements || []);
   const [undoStack, setUndoStack] = useState<CanvasElement[][]>([]);
   const [redoStack, setRedoStack] = useState<CanvasElement[][]>([]);
 
@@ -313,7 +338,7 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
   const [canvasCursor, setCanvasCursor] = useState<string>('crosshair');
 
   // Refs for real-time drawing without React re-renders on pointermove
-  const elementsRef = useRef<CanvasElement[]>([]);
+  const elementsRef = useRef<CanvasElement[]>(initialElements || remoteElements || []);
   elementsRef.current = elements;
 
   const isDrawingRef = useRef(false);
@@ -327,6 +352,16 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
   // Helper to render a single element onto a given 2D context
   const drawElement = useCallback((ctx: CanvasRenderingContext2D, el: CanvasElement) => {
     ctx.save();
+
+    const curWidth = lastSizeRef.current.width || 800;
+    const curHeight = lastSizeRef.current.height || 600;
+    if (el.baseWidth && el.baseHeight && el.baseWidth > 0 && el.baseHeight > 0 && curWidth > 0 && curHeight > 0) {
+      const scaleX = curWidth / el.baseWidth;
+      const scaleY = curHeight / el.baseHeight;
+      if (Math.abs(scaleX - 1) > 0.001 || Math.abs(scaleY - 1) > 0.001) {
+        ctx.scale(scaleX, scaleY);
+      }
+    }
 
     if (el.tool === 'highlighter') {
       ctx.globalAlpha = 0.35;
@@ -608,6 +643,16 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+    const curWidth = lastSizeRef.current.width || 800;
+    const curHeight = lastSizeRef.current.height || 600;
+    if (el.baseWidth && el.baseHeight && el.baseWidth > 0 && el.baseHeight > 0 && curWidth > 0 && curHeight > 0) {
+      const scaleX = curWidth / el.baseWidth;
+      const scaleY = curHeight / el.baseHeight;
+      if (Math.abs(scaleX - 1) > 0.001 || Math.abs(scaleY - 1) > 0.001) {
+        ctx.scale(scaleX, scaleY);
+      }
+    }
+
     const bounds = getElementBounds(el);
     const pad = 6;
     const boxX = bounds.minX - pad;
@@ -811,7 +856,7 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
       if (selectedElementIdRef.current) {
         const currentSel = elementsRef.current.find((item) => item.id === selectedElementIdRef.current);
         if (currentSel) {
-          const handle = hitTestHandles(currentSel, x, y);
+          const handle = hitTestHandles(currentSel, x, y, lastSizeRef.current.width, lastSizeRef.current.height);
           if (handle) {
             dragActionRef.current = 'resize';
             resizeHandleRef.current = handle;
@@ -844,7 +889,7 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
       // 2. Hit-test elements from top to bottom
       let hitIndex = -1;
       for (let i = elementsRef.current.length - 1; i >= 0; i--) {
-        if (hitTestElement(elementsRef.current[i], x, y)) {
+        if (hitTestElement(elementsRef.current[i], x, y, lastSizeRef.current.width, lastSizeRef.current.height)) {
           hitIndex = i;
           break;
         }
@@ -907,6 +952,9 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
     lastPointRef.current = { x, y };
     setRedoStack([]);
 
+    const currentBaseWidth = Math.floor(lastSizeRef.current.width || 800);
+    const currentBaseHeight = Math.floor(lastSizeRef.current.height || 600);
+
     if (activeTool === 'pen' || activeTool === 'highlighter' || activeTool === 'eraser') {
       activeElementRef.current = {
         id: `el_${Date.now()}`,
@@ -914,6 +962,8 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
         points: [{ x, y }],
         color: selectedColor,
         width: strokeWidth,
+        baseWidth: currentBaseWidth,
+        baseHeight: currentBaseHeight,
       };
 
       // Draw initial point directly onto main canvas
@@ -953,6 +1003,8 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
         heightBox: 0,
         color: selectedColor,
         width: strokeWidth,
+        baseWidth: currentBaseWidth,
+        baseHeight: currentBaseHeight,
       };
     } else if (activeTool === 'line' || activeTool === 'arrow') {
       activeElementRef.current = {
@@ -961,6 +1013,8 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
         points: [{ x, y }, { x, y }],
         color: selectedColor,
         width: strokeWidth,
+        baseWidth: currentBaseWidth,
+        baseHeight: currentBaseHeight,
       };
     }
   };
@@ -977,7 +1031,7 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
         if (selectedElementIdRef.current) {
           const selEl = elementsRef.current.find((item) => item.id === selectedElementIdRef.current);
           if (selEl) {
-            const handle = hitTestHandles(selEl, x, y);
+            const handle = hitTestHandles(selEl, x, y, lastSizeRef.current.width, lastSizeRef.current.height);
             if (handle) {
               if (handle === 'nw' || handle === 'se') {
                 setCanvasCursor('nwse-resize');
@@ -996,7 +1050,7 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
         // Check if hovering over any element
         let isOverElement = false;
         for (let i = elementsRef.current.length - 1; i >= 0; i--) {
-          if (hitTestElement(elementsRef.current[i], x, y)) {
+          if (hitTestElement(elementsRef.current[i], x, y, lastSizeRef.current.width, lastSizeRef.current.height)) {
             isOverElement = true;
             break;
           }
@@ -1263,6 +1317,8 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
       text: textInput.value.trim(),
       color: selectedColor,
       width: strokeWidth,
+      baseWidth: Math.floor(lastSizeRef.current.width || 800),
+      baseHeight: Math.floor(lastSizeRef.current.height || 600),
     };
 
     const beforeSnapshot = cloneElements(elementsRef.current);
@@ -1428,6 +1484,8 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
           heightBox: h,
           color: '#000000',
           width: 1,
+          baseWidth: Math.floor(lastSizeRef.current.width || 800),
+          baseHeight: Math.floor(lastSizeRef.current.height || 600),
         };
 
         const beforeSnapshot = cloneElements(elementsRef.current);

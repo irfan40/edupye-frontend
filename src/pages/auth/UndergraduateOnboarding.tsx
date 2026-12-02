@@ -161,11 +161,11 @@ export default function UndergraduateOnboarding() {
       }
 
       toast.success('Undergraduate profile configured!');
-      navigate('/student/home');
+      navigate('/student/dashboard');
     } catch (err) {
       console.error(err);
       toast.error('Failed to save profile. Proceeding to dashboard.');
-      navigate('/student/home');
+      navigate('/student/dashboard');
     } finally {
       setIsSubmitting(false);
     }

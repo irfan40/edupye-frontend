@@ -28,7 +28,7 @@ const studentMenuGroups: StudentMenuGroup[] = [
   {
     color: '#3d89bd',
     items: [
-      { label: 'Home', icon: Home, path: '/student/home' },
+      { label: 'Home', icon: Home, path: '/student/dashboard' },
       { label: 'Learn', icon: BookOpen, path: '/student/learn' },
       { label: 'Library', icon: Library, path: '/student/library' },
       { label: 'Notebook', icon: NotebookPen, path: '/student/notebook' },
@@ -143,7 +143,6 @@ export default function StudentLayout() {
   }, []);
 
   const isCustomHeaderPage =
-    location.pathname === '/student/home' ||
     location.pathname === '/student/tuition' ||
     location.pathname === '/student/learn' ||
     location.pathname === '/student/library' ||
@@ -191,7 +190,7 @@ export default function StudentLayout() {
         >
           <div className="space-y-3">
             <div
-              onClick={() => handleNavigate('/student')}
+              onClick={() => handleNavigate('/student/dashboard')}
               className="flex h-12 items-center justify-center rounded-xl bg-white px-3 shadow-xs cursor-pointer hover:bg-slate-50 transition-colors"
             >
               <EdupyeLogo />
@@ -208,8 +207,8 @@ export default function StudentLayout() {
                     const Icon = item.icon;
                     const isActive =
                       location.pathname === item.path ||
-                      (item.path === '/student/home' &&
-                        (location.pathname === '/student' || location.pathname === '/student/dashboard')) ||
+                      ((item.path === '/student/dashboard' || item.path === '/student/home') &&
+                        (location.pathname === '/student' || location.pathname === '/student/dashboard' || location.pathname === '/student/home')) ||
                       (item.path === '/tuition-mode' && location.pathname.startsWith('/tuition-mode')) ||
                       (item.path === '/student/homework' && location.pathname === '/student/assignments');
                     return (

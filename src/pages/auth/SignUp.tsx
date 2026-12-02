@@ -218,7 +218,7 @@ export default function SignUp() {
                 else if (session.role === 'researcher') navigate('/research');
                 else if (session.role === 'learner') navigate('/learner');
                 else if (session.role === 'company' || session.role === 'institution') navigate('/institution/portal/dashboard');
-                else navigate('/student/home');
+                else navigate('/student/dashboard');
               }
             }}
             onError={(err) => {

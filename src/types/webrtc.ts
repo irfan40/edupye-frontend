@@ -48,6 +48,7 @@ export interface ICallParticipant {
   isMicMuted: boolean;
   isVideoMuted: boolean;
   isLocal?: boolean;
+  isScreenSharing?: boolean;
   connectionState?: RTCPeerConnectionState | 'connecting' | 'connected' | 'reconnecting' | 'disconnected' | 'failed';
 }
 
@@ -134,6 +135,7 @@ export type SignallingIncomingMessage =
         role: LiveClassRole;
         isMicMuted: boolean;
         isVideoMuted: boolean;
+        isScreenSharing?: boolean;
       };
     }
   | {
@@ -161,6 +163,7 @@ export type SignallingIncomingMessage =
       peerId: string;
       isMicMuted: boolean;
       isVideoMuted: boolean;
+      isScreenSharing?: boolean;
     }
   | {
       type: 'chat-message' | 'chat:message';

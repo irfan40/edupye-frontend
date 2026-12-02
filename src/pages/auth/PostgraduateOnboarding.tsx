@@ -150,11 +150,11 @@ export default function PostgraduateOnboarding() {
       }
 
       toast.success('Postgraduate profile saved!');
-      navigate('/student/home');
+      navigate('/student/dashboard');
     } catch (err) {
       console.error(err);
       toast.error('Failed to complete onboarding. Redirecting to workspace.');
-      navigate('/student/home');
+      navigate('/student/dashboard');
     } finally {
       setIsSubmitting(false);
     }

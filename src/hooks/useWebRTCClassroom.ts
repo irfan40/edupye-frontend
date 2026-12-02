@@ -64,6 +64,7 @@ export interface UseWebRTCClassroomOptions {
   onAssessmentResults?: (assessmentId: string, submissions: InMeetingSubmission[]) => void;
   onAssessmentClosed?: (assessmentId: string) => void;
   onBoardPermissionChanged?: (allowStudentBoardDraw: boolean, studentBoardPermissions: Record<string, boolean>) => void;
+  onPeerJoined?: (peer: { peerId: string; name: string; role: LiveClassRole }) => void;
 }
 
 export function useWebRTCClassroom({
@@ -82,6 +83,7 @@ export function useWebRTCClassroom({
   onAssessmentResults,
   onAssessmentClosed,
   onBoardPermissionChanged,
+  onPeerJoined,
 }: UseWebRTCClassroomOptions) {
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
   const [screenStream, setScreenStream] = useState<MediaStream | null>(null);
@@ -138,6 +140,8 @@ export function useWebRTCClassroom({
   onAssessmentClosedRef.current = onAssessmentClosed;
   const onBoardPermissionChangedRef = useRef(onBoardPermissionChanged);
   onBoardPermissionChangedRef.current = onBoardPermissionChanged;
+  const onPeerJoinedRef = useRef(onPeerJoined);
+  onPeerJoinedRef.current = onPeerJoined;
 
   const canDrawWhiteboard =
     role === 'host' ||
@@ -550,6 +554,7 @@ export function useWebRTCClassroom({
                     role: p.role,
                     isMicMuted: p.isMicMuted,
                     isVideoMuted: p.isVideoMuted,
+                    isScreenSharing: Boolean((p as any).isScreenSharing),
                     connectionState: existing?.connectionState || 'connecting',
                     stream: existing?.stream,
                   });
@@ -618,6 +623,7 @@ export function useWebRTCClassroom({
                     role: peer.role || existing.role,
                     isMicMuted: peer.isMicMuted ?? existing.isMicMuted,
                     isVideoMuted: peer.isVideoMuted ?? existing.isVideoMuted,
+                    isScreenSharing: peer.isScreenSharing !== undefined ? Boolean(peer.isScreenSharing) : existing.isScreenSharing,
                   });
                   return next;
                 }
@@ -628,11 +634,13 @@ export function useWebRTCClassroom({
                   role: peer.role,
                   isMicMuted: peer.isMicMuted,
                   isVideoMuted: peer.isVideoMuted,
+                  isScreenSharing: Boolean(peer.isScreenSharing),
                   connectionState: existing?.connectionState || 'connecting',
                   stream: existing?.stream,
                 });
                 return next;
               });
+              onPeerJoinedRef.current?.(peer);
               // The joined peer will send us an offer
               break;
             }
@@ -741,6 +749,7 @@ export function useWebRTCClassroom({
                     ...current,
                     isMicMuted: data.isMicMuted,
                     isVideoMuted: data.isVideoMuted,
+                    isScreenSharing: data.isScreenSharing !== undefined ? Boolean(data.isScreenSharing) : current.isScreenSharing,
                   });
                 }
                 return next;
@@ -936,23 +945,52 @@ export function useWebRTCClassroom({
     });
   }, [isAudioMuted, isVideoMuted, sendSignalling]);
 
-  const toggleScreenShare = useCallback(async () => {
-    if (isScreenSharing) {
-      // Stop screen sharing, restore camera track
-      if (screenStream) {
-        screenStream.getTracks().forEach((t) => t.stop());
-        setScreenStream(null);
-      }
-      setIsScreenSharing(false);
-
-      if (originalVideoTrackRef.current && localStreamRef.current) {
-        peerConnectionsRef.current.forEach((pc) => {
-          const sender = pc.getSenders().find((s) => s.track && s.track.kind === 'video');
-          if (sender && originalVideoTrackRef.current) {
-            sender.replaceTrack(originalVideoTrackRef.current);
-          }
+  const stopScreenShare = useCallback(
+    (customStream?: MediaStream | null) => {
+      const streamToStop = customStream || screenStream;
+      if (streamToStop) {
+        streamToStop.getTracks().forEach((t) => {
+          t.stop();
         });
       }
+      setScreenStream(null);
+      setIsScreenSharing(false);
+
+      // Restore camera or clear video track across all active peer connections
+      peerConnectionsRef.current.forEach((pc, peerId) => {
+        const videoSender =
+          pc.getSenders().find((s) => s.track && s.track.kind === 'video') ||
+          pc.getSenders().find((s) => {
+            const transceivers = pc.getTransceivers ? pc.getTransceivers() : [];
+            return transceivers.some((t) => t.sender === s && (t.receiver.track?.kind === 'video' || (t as any).mid === 'video'));
+          });
+
+        if (videoSender) {
+          if (originalVideoTrackRef.current && originalVideoTrackRef.current.readyState !== 'ended' && !isVideoMuted) {
+            videoSender.replaceTrack(originalVideoTrackRef.current).catch((err) => {
+              console.warn(`[WebRTC] Failed to restore camera track for ${peerId}:`, err);
+            });
+          } else {
+            // Replace with null so remote screen does NOT freeze on last frame
+            videoSender.replaceTrack(null).catch(() => {});
+          }
+        }
+      });
+
+      // Broadcast updated media state to all peers
+      sendSignalling({
+        type: 'media-state',
+        isMicMuted: isAudioMuted,
+        isVideoMuted: isVideoMuted,
+        isScreenSharing: false,
+      });
+    },
+    [screenStream, isAudioMuted, isVideoMuted, sendSignalling]
+  );
+
+  const toggleScreenShare = useCallback(async () => {
+    if (isScreenSharing) {
+      stopScreenShare();
     } else {
       // Start screen sharing
       try {
@@ -961,35 +999,74 @@ export function useWebRTCClassroom({
           audio: false,
         });
         const screenTrack = displayStream.getVideoTracks()[0];
+        if (!screenTrack) {
+          throw new Error('No video track found in screen capture stream');
+        }
+
         setScreenStream(displayStream);
         setIsScreenSharing(true);
 
-        // Replace track in all active peer connections
-        peerConnectionsRef.current.forEach((pc) => {
-          const sender = pc.getSenders().find((s) => s.track && s.track.kind === 'video');
-          if (sender) {
-            sender.replaceTrack(screenTrack);
+        // Replace or add video track across all active peer connections
+        peerConnectionsRef.current.forEach((pc, peerId) => {
+          const videoSender =
+            pc.getSenders().find((s) => s.track && s.track.kind === 'video') ||
+            pc.getSenders().find((s) => {
+              const transceivers = pc.getTransceivers ? pc.getTransceivers() : [];
+              return transceivers.some((t) => t.sender === s && (t.receiver.track?.kind === 'video' || (t as any).mid === 'video'));
+            });
+
+          if (videoSender) {
+            videoSender.replaceTrack(screenTrack).catch((err) => {
+              console.warn(`[WebRTC] replaceTrack screenTrack failed for ${peerId}:`, err);
+            });
+          } else {
+            // No video sender existed initially (e.g. joined audio-only or camera was initially off)
+            try {
+              pc.addTrack(screenTrack, displayStream);
+              // Trigger mid-call SDP renegotiation so remote peer receives new track
+              makingOfferRef.current.set(peerId, true);
+              pc.createOffer()
+                .then((offer) => pc.setLocalDescription(offer))
+                .then(() => {
+                  sendSignalling({
+                    type: 'offer',
+                    to: peerId,
+                    offer: pc.localDescription,
+                  });
+                })
+                .catch((negErr) => {
+                  console.warn(`[WebRTC] Renegotiation after screen addTrack failed for ${peerId}:`, negErr);
+                })
+                .finally(() => {
+                  makingOfferRef.current.set(peerId, false);
+                });
+            } catch (addErr) {
+              console.warn(`[WebRTC] addTrack for screenTrack failed for ${peerId}:`, addErr);
+            }
           }
         });
 
-        // Handle user stopping screen share via native browser stop button
+        // Broadcast active screen sharing state to all room participants
+        sendSignalling({
+          type: 'media-state',
+          isMicMuted: isAudioMuted,
+          isVideoMuted: false,
+          isScreenSharing: true,
+        });
+
+        // Handle user stopping screen share via native browser "Stop sharing" bar
         screenTrack.onended = () => {
-          setIsScreenSharing(false);
-          setScreenStream(null);
-          if (originalVideoTrackRef.current) {
-            peerConnectionsRef.current.forEach((pc) => {
-              const sender = pc.getSenders().find((s) => s.track && s.track.kind === 'video');
-              if (sender && originalVideoTrackRef.current) {
-                sender.replaceTrack(originalVideoTrackRef.current);
-              }
-            });
-          }
+          stopScreenShare(displayStream);
         };
       } catch (err: any) {
-        console.warn('[WebRTC ScreenShare Cancelled/Denied]', err?.message);
+        if (err?.name !== 'NotAllowedError') {
+          console.warn('[WebRTC ScreenShare Cancelled/Denied]', err?.message);
+        }
+        setIsScreenSharing(false);
+        setScreenStream(null);
       }
     }
-  }, [isScreenSharing, screenStream]);
+  }, [isScreenSharing, stopScreenShare, isAudioMuted, sendSignalling]);
 
   const sendChatMessage = useCallback(
     (

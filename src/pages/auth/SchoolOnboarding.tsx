@@ -166,9 +166,9 @@ export default function SchoolOnboarding() {
       }
 
       toast.success('School profile configured! Welcome to your learning area.');
-      navigate('/student/home');
+      navigate('/student/dashboard');
     } catch {
-      navigate('/student/home');
+      navigate('/student/dashboard');
     } finally {
       setIsSubmitting(false);
     }
@@ -179,7 +179,7 @@ export default function SchoolOnboarding() {
       <header className="w-full max-w-2xl mx-auto flex items-center justify-between pt-2 pb-4">
         <EdupyeLogo className="scale-105" />
         <button
-          onClick={() => navigate('/student/home')}
+          onClick={() => navigate('/student/dashboard')}
           className="text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
         >
           Skip for now

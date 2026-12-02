@@ -5,6 +5,7 @@ import { Loader } from '../components/ui/Loader';
 // Public Landing Page
 const LandingPage = lazy(() => import('../pages/landing/LandingPage'));
 const BecomeTutorPage = lazy(() => import('../pages/landing/BecomeTutorPage'));
+const ProgramsPage = lazy(() => import('../pages/public/ProgramsPage'));
 
 // Auth Pages
 const ChooseJourney = lazy(() => import('../pages/auth/ChooseJourney'));
@@ -24,7 +25,6 @@ const ExamPrepQuickOnboarding = lazy(() => import('../pages/auth/ExamPrepQuickOn
 // Student Layout & Pages
 const StudentLayout = lazy(() => import('../layouts/StudentLayout'));
 const StudentDashboard = lazy(() => import('../pages/student/Dashboard'));
-const StudentHomeExplore = lazy(() => import('../pages/student/StudentHomeExplore'));
 const Library = lazy(() => import('../pages/student/Library'));
 const Upload = lazy(() => import('../pages/student/Upload'));
 const RecordPage = lazy(() => import('../pages/student/Record'));
@@ -53,6 +53,7 @@ const KanbanBoard = lazy(() => import('../pages/teacher/KanbanBoard'));
 
 // Teacher Other Pages
 const TeacherProfile = lazy(() => import('../pages/teacher/TeacherProfile'));
+const TuitionTeacherProfilePage = lazy(() => import('../pages/teacher/TuitionTeacherProfilePage'));
 const LessonPlanner = lazy(() => import('../pages/teacher/LessonPlanner'));
 const TeacherCalendar = lazy(() => import('../pages/teacher/TeacherCalendar'));
 const TeacherBlankWorkspace = lazy(() => import('../pages/teacher/TeacherBlankWorkspace'));
@@ -153,6 +154,7 @@ export default function AppRoutes() {
         {/* Public SaaS Landing Page */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/landing" element={<LandingPage />} />
+        <Route path="/programs" element={<ProgramsPage />} />
         <Route path="/become-a-tutor" element={<BecomeTutorPage />} />
 
         {/* Public Informational, Help & Legal Pages */}
@@ -196,7 +198,7 @@ export default function AppRoutes() {
         >
           <Route index element={<StudentDashboard />} />
           <Route path="dashboard" element={<StudentDashboard />} />
-          <Route path="home" element={<StudentHomeExplore />} />
+          <Route path="home" element={<Navigate to="/student/dashboard" replace />} />
           <Route path="learn" element={<Learn />} />
           <Route path="library" element={<Library />} />
           <Route path="notebook" element={<NotebookPage />} />
@@ -237,6 +239,7 @@ export default function AppRoutes() {
           <Route index element={<TeacherDashboard />} />
           <Route path="dashboard" element={<TeacherDashboard />} />
           <Route path="profile" element={<TeacherProfile />} />
+          <Route path="tuition-profile" element={<TuitionTeacherProfilePage />} />
           <Route path="tasks" element={<KanbanBoard />} />
           <Route path="calendar" element={<TeacherCalendar />} />
           <Route path="lesson-plan" element={<LessonPlanner />} />
@@ -401,6 +404,14 @@ export default function AppRoutes() {
         <Route path="/tuition-provider/*" element={<Navigate to="/teacher" replace />} />
 
         {/* Dedicated Centralized Tuition Mode Portal (Protected) */}
+        <Route
+          path="/tuition-mode/profile"
+          element={
+            <ProtectedRoute allowedRoles={['teacher', 'tuition_provider', 'provider']}>
+              <TuitionTeacherProfilePage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/tuition-mode"
           element={

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import {
   AlertCircle,
@@ -107,6 +107,9 @@ export const NativeLiveClassroom: React.FC<NativeLiveClassroomProps> = ({
   const [isTuitionMenuOpen, setIsTuitionMenuOpen] = useState(false);
   const [programDetails, setProgramDetails] = useState<any | null>(null);
   const [whiteboardElements, setWhiteboardElements] = useState<any[]>([]);
+  const whiteboardElementsRef = useRef<any[]>([]);
+  whiteboardElementsRef.current = whiteboardElements;
+  const broadcastWhiteboardDataRef = useRef<((elements: any[]) => void) | null>(null);
 
   // Auto-logout compliance state (15-min idle rule)
   const [isIdleAutoLoggedOut, setIsIdleAutoLoggedOut] = useState(false);
@@ -458,7 +461,14 @@ export const NativeLiveClassroom: React.FC<NativeLiveClassroomProps> = ({
           'Your tuition session was terminated due to policy limits or idle timeout compliance.'
       );
     },
+    onPeerJoined: () => {
+      if (isHost && whiteboardElementsRef.current.length > 0) {
+        broadcastWhiteboardDataRef.current?.(whiteboardElementsRef.current);
+      }
+    },
   });
+
+  broadcastWhiteboardDataRef.current = broadcastWhiteboardData;
 
   // Watch for session ending
   useEffect(() => {
@@ -1136,11 +1146,11 @@ export const NativeLiveClassroom: React.FC<NativeLiveClassroomProps> = ({
                     <div className="flex items-center gap-2">
                       <Video className="w-4 h-4 text-rose-400" />
                       <span className="font-bold">
-                        {screenStream ? 'Screen Share Active' : 'Live Classroom Video'}
+                        {screenStream || teacherParticipant?.isScreenSharing ? 'Screen Share Active' : 'Live Classroom Video'}
                       </span>
-                      {screenStream && (
+                      {(screenStream || teacherParticipant?.isScreenSharing) && (
                         <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                          Broadcasting
+                          {screenStream ? 'Broadcasting Screen' : 'Viewing Shared Screen'}
                         </span>
                       )}
                     </div>

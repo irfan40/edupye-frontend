@@ -1282,5 +1282,84 @@ export const tuitionService = {
   getDemoSessions: (): Promise<{ success: boolean; count: number; demoSessions: any[] }> => {
     return apiRequest<{ success: boolean; count: number; demoSessions: any[] }>("/tuition/demo-sessions");
   },
+
+  getTeacherVerificationProfile: (): Promise<{
+    teacherCode: string | null;
+    user: any;
+    profile: any;
+    metrics: {
+      profileCompletionPercent: number;
+      verificationPercent: number;
+      sectionCounts: {
+        verified: number;
+        pending: number;
+        rejected: number;
+        notSubmitted: number;
+        totalDocuments: number;
+      };
+      checklist: Array<{
+        key: string;
+        title: string;
+        category: string;
+        status: "not_submitted" | "pending_review" | "verified" | "rejected";
+        isComplete: boolean;
+        rejectionReason?: string;
+        updatedAt?: string;
+        verifiedAt?: string;
+      }>;
+    };
+  }> => {
+    return apiRequest<{
+      success: boolean;
+      data: any;
+    }>("/tuition/teacher/profile-verification").then((res) => res.data);
+  },
+
+  updateTeacherVerificationSection: (
+    section: string,
+    data: any
+  ): Promise<{
+    section: any;
+    metrics: any;
+  }> => {
+    return apiRequest<{
+      success: boolean;
+      data: any;
+    }>(`/tuition/teacher/profile-verification/${section}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }).then((res) => res.data);
+  },
+
+  uploadVerificationDocument: async (
+    file: File
+  ): Promise<{
+    url: string;
+    filename: string;
+    originalName: string;
+    mimetype: string;
+    size: number;
+  }> => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const token =
+      localStorage.getItem("token") ||
+      localStorage.getItem("tuition_mode_token");
+
+    const headers: Record<string, string> = {};
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+
+    const res = await fetch("/api/tuition/teacher/profile-verification/upload", {
+      method: "POST",
+      headers,
+      body: formData,
+    });
+    const json = await res.json();
+    if (!json.success) {
+      throw new Error(json.message || "File upload failed");
+    }
+    return json.data;
+  },
 };
 
