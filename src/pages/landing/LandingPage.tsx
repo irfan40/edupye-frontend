@@ -15,7 +15,7 @@ import {
   type SiteContentData,
   type LandingPageContentData,
 } from '../../services/contentService';
-import { HelpCircle, ChevronDown, CalendarCheck, Sparkles, ArrowRight } from 'lucide-react';
+import { Plus, Minus, CalendarCheck, Sparkles, ArrowRight } from 'lucide-react';
 
 interface CategorizedFaq {
   category: 'Online Tuition' | 'SmartBoard Classes' | 'Demo Trials' | 'Fees' | 'LMS Access';
@@ -62,21 +62,11 @@ const CATEGORIZED_FAQS: CategorizedFaq[] = [
   },
 ];
 
-const FAQ_CATEGORIES = [
-  'All',
-  'Online Tuition',
-  'SmartBoard Classes',
-  'Demo Trials',
-  'Fees',
-  'LMS Access',
-] as const;
-
 export default function LandingPage() {
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
   const [demoProgram, setDemoProgram] = useState<string | undefined>(undefined);
   const [siteContent, setSiteContent] = useState<SiteContentData>(DEFAULT_SITE_CONTENT);
   const [landingContent, setLandingContent] = useState<LandingPageContentData>(DEFAULT_LANDING_CONTENT);
-  const [activeFaqCategory, setActiveFaqCategory] = useState<string>('All');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   useEffect(() => {
@@ -103,11 +93,6 @@ export default function LandingPage() {
     landingContent.announcementBanner?.linkText || siteContent.announcements?.linkText || 'Explore Programs';
   const announcementLinkUrl =
     landingContent.announcementBanner?.linkUrl || '/programs';
-
-  const filteredFaqs =
-    activeFaqCategory === 'All'
-      ? CATEGORIZED_FAQS
-      : CATEGORIZED_FAQS.filter((f) => f.category === activeFaqCategory);
 
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans selection:bg-blue-600 selection:text-white transition-colors">
@@ -179,81 +164,61 @@ export default function LandingPage() {
         {/* Section 5 — Dual-Row Testimonials Carousel & Google Reviews */}
         <TestimonialsAndReviewsSection />
 
-        {/* Section 6 — Category-Filtered FAQs Section (Directly below Google Reviews) */}
+        {/* Section 6 — Clean 2-Column Editorial FAQ Section */}
         <section
           id="faqs"
-          className="py-16 bg-white dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800 scroll-mt-20"
+          className="min-h-fit lg:min-h-screen flex flex-col justify-center py-20 lg:py-28 bg-white dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800 scroll-mt-20"
         >
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center space-y-3 mb-8">
-              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 text-xs font-bold uppercase tracking-wider border border-blue-200 dark:border-blue-800">
-                <HelpCircle className="w-3.5 h-3.5 text-amber-500" />
-                <span>Frequently Asked Questions</span>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+              {/* Left Column */}
+              <div className="lg:col-span-4 space-y-3 lg:sticky lg:top-24">
+                <div className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">
+                  FAQ
+                </div>
+                <h2 className="text-3xl sm:text-4xl font-black text-slate-950 dark:text-white tracking-tight leading-[1.15]">
+                  Questions,
+                  <br />
+                  answered
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs">
+                  Can&apos;t find what you&apos;re looking for? Our academic counsellors are a WhatsApp message away.
+                </p>
               </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-                Everything Parents &amp; Students Need to Know
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-xl mx-auto">
-                Clear answers about Online Tuition, SmartBoard classes, Demo Trials, Fees, and LMS access.
-              </p>
-            </div>
 
-            {/* Category Filter Pills */}
-            <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
-              {FAQ_CATEGORIES.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => {
-                    setActiveFaqCategory(cat);
-                    setOpenFaqIndex(0);
-                  }}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                    activeFaqCategory === cat
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-
-            <div className="space-y-3">
-              {filteredFaqs.map((faq, index) => {
-                const isOpen = openFaqIndex === index;
-                return (
-                  <div
-                    key={faq.question}
-                    className="rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/90 dark:border-slate-800 overflow-hidden transition-colors"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaqIndex(isOpen ? null : index)}
-                      className="w-full py-4 px-6 text-left flex items-center justify-between gap-4 cursor-pointer focus:outline-none"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-bold shrink-0">
-                          {faq.category}
-                        </span>
-                        <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+              {/* Right Column: Clean Divider Accordion */}
+              <div className="lg:col-span-8 border-t border-b border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800">
+                {CATEGORIZED_FAQS.map((faq, index) => {
+                  const isOpen = openFaqIndex === index;
+                  return (
+                    <div key={faq.question} className="py-5 sm:py-6">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaqIndex(isOpen ? null : index)}
+                        className="w-full text-left flex items-center justify-between gap-4 cursor-pointer focus:outline-none group"
+                      >
+                        <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-sky-400 transition-colors">
                           {faq.question}
                         </span>
-                      </div>
-                      <ChevronDown
-                        className={`w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0 ${
-                          isOpen ? 'rotate-180 text-blue-600 dark:text-blue-400' : ''
-                        }`}
-                      />
-                    </button>
-                    {isOpen && (
-                      <div className="px-6 pb-5 pt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/60 dark:border-slate-800">
-                        {faq.answer}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                        <span
+                          className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                            isOpen
+                              ? 'bg-blue-600 text-white shadow-xs'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 group-hover:border-blue-400'
+                          }`}
+                        >
+                          {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                        </span>
+                      </button>
+                      {isOpen && (
+                        <div className="mt-3 pr-12 text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                          {faq.answer}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>

@@ -1,47 +1,74 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Flame, BookOpen, Sparkles, Cpu, Briefcase, ArrowRight } from 'lucide-react';
+import {
+  Flame,
+  BookOpen,
+  Sparkles,
+  Cpu,
+  Briefcase,
+  GraduationCap,
+  Globe2,
+  MessageSquare,
+  ArrowRight,
+} from 'lucide-react';
 
-const PROGRAM_PILLARS = [
+const PROGRAM_CARDS = [
   {
     id: 'exam-cracker',
-    title: 'Exam Cracker',
-    tag: 'JEE • NEET • KEAM • CUET • Boards',
-    desc: 'Rank-focused entrance & board exam prep with daily practice problems and CBT mock series.',
+    title: 'Exam Cracker (JEE & NEET)',
+    desc: 'Rank-focused entrance prep with daily practice problems, CBT mock tests & 1:1 doubt clinics.',
     icon: Flame,
-    accent: 'blue',
+    href: '/programs#exam-cracker',
   },
   {
     id: 'subject-tuition',
-    title: 'Subject Tuition',
-    tag: 'Grades 1–12 • All Boards',
-    desc: '1-on-1 & micro-batch Math, Physics, Chemistry, Biology, English, CS & Languages.',
+    title: '1-on-1 Subject Tuition',
+    desc: 'Dedicated Math, Physics, Chemistry, Biology & CS mentoring tailored to Grades 1–12.',
     icon: BookOpen,
-    accent: 'amber',
+    href: '/programs#subject-tuition',
+    featured: true,
   },
   {
     id: 'genius-kid',
-    title: 'Genius Kid',
-    tag: 'Ages 2.5 – 6 Years',
+    title: 'Genius Kid (Ages 2.5–6)',
     desc: 'Playful Phonics, Little Math Explorers, Storytelling, Art & Kindergarten Readiness.',
     icon: Sparkles,
-    accent: 'blue',
+    href: '/programs#genius-kid',
   },
   {
     id: 'techno-kid',
-    title: 'Techno Kid',
-    tag: 'Robotics • Coding • AI',
-    desc: 'Future-tech tracks in Robotics, Python/Scratch Programming & Artificial Intelligence.',
+    title: 'Techno Kid (AI & Robotics)',
+    desc: 'Hands-on future-tech tracks in Robotics, Python/Scratch Coding & Artificial Intelligence.',
     icon: Cpu,
-    accent: 'amber',
+    href: '/programs#techno-kid',
   },
   {
     id: 'commerce',
-    title: 'Commerce (CA / CMA)',
-    tag: 'CA • CMA India • CMA USA',
-    desc: 'Foundation, Intermediate & Final coaching with rank-holder faculty & mock evaluation.',
+    title: 'Commerce (CA & CMA)',
+    desc: 'Structured CA, CMA India & CMA USA coaching with rank-holder faculty & mock evaluation.',
     icon: Briefcase,
-    accent: 'blue',
+    href: '/programs#commerce',
+  },
+  {
+    id: 'board-prep',
+    title: 'CBSE & Kerala SCERT Boards',
+    desc: 'Chapter-wise board exam blueprints, solved PYQs & step-marking answer writing clinics.',
+    icon: GraduationCap,
+    href: '/programs#exam-cracker',
+  },
+  {
+    id: 'abroad-tuition',
+    title: 'GCC & International Tuition',
+    desc: 'Time-zone synced 1-on-1 classes for CBSE, IGCSE & IB learners in UAE, GCC, UK & US.',
+    icon: Globe2,
+    href: '/#locations',
+  },
+  {
+    id: 'spoken-english',
+    title: 'Languages & Spoken English',
+    desc: 'Build fluent communication, essay mastery, Malayalam, Hindi, Arabic & French skills.',
+    icon: MessageSquare,
+    href: '/programs#subject-tuition',
   },
 ];
 
@@ -49,84 +76,70 @@ export const ProgramsOverviewSection: React.FC = () => {
   return (
     <section
       id="programs-overview"
-      className="py-16 bg-white dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800"
+      className="min-h-fit lg:min-h-screen flex flex-col justify-center py-20 lg:py-28 bg-[#F7F8FA] dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-bold uppercase tracking-wider">
-              <span>5 Core Learning Pillars</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-              Programs Tailored for Every Ambition
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300">
-              From early-years Genius Kid to JEE/NEET Exam Cracker and CA/CMA Commerce tracks.
-            </p>
-          </div>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Centered Minimalist Heading */}
+        <div className="text-center max-w-2xl mx-auto mb-12 space-y-4">
+          <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-slate-950 dark:text-white tracking-tight leading-[1.15]">
+            Explore Personalized
+            <br />
+            Online Tuition Programs
+          </h2>
 
+          {/* Clean Board Coverage Pills */}
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            {['CBSE', 'ICSE', 'Kerala State SCERT', 'IGCSE', 'IB', 'GCC Boards'].map((board) => (
+              <span
+                key={board}
+                className="px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-300"
+              >
+                {board}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Clean 4x2 Minimalist Card Grid with Crisp Offset Shadow on Featured/Hover */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {PROGRAM_CARDS.map((card) => {
+            const Icon = card.icon;
+            return (
+              <Link
+                key={card.id}
+                to={card.href}
+                className={`group rounded-xl bg-white dark:bg-slate-900 border p-6 transition-all duration-200 block ${
+                  card.featured
+                    ? 'border-slate-900 dark:border-amber-400 shadow-[5px_5px_0px_0px_#0F172A] dark:shadow-[5px_5px_0px_0px_#F59E0B] -translate-y-0.5'
+                    : 'border-slate-300/90 dark:border-slate-800 hover:border-slate-900 dark:hover:border-sky-400 hover:shadow-[5px_5px_0px_0px_#0F172A] dark:hover:shadow-[5px_5px_0px_0px_#38BDF8] hover:-translate-y-0.5'
+                }`}
+              >
+                <div className="mb-5">
+                  <Icon
+                    className="w-7 h-7 text-slate-800 dark:text-sky-400 group-hover:text-blue-600 dark:group-hover:text-amber-400 transition-colors"
+                    strokeWidth={1.6}
+                  />
+                </div>
+                <h3 className="text-sm sm:text-base font-extrabold text-slate-950 dark:text-white tracking-tight">
+                  {card.title}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+                  {card.desc}
+                </p>
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Centered View All Programs CTA */}
+        <div className="mt-10 text-center">
           <Link
             to="/programs"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-xs transition-all shrink-0 self-start md:self-auto"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all"
           >
             <span>View All Programs</span>
             <ArrowRight className="w-4 h-4 text-amber-300" />
           </Link>
-        </div>
-
-        {/* Board & Curriculum Coverage Strip */}
-        <div className="mb-8 flex flex-wrap items-center gap-2 p-3.5 rounded-2xl bg-blue-50/70 dark:bg-slate-900/80 border border-blue-200/80 dark:border-slate-800">
-          <span className="text-xs font-extrabold text-blue-900 dark:text-blue-300 mr-1 uppercase tracking-wider">
-            Boards &amp; Curriculums Covered:
-          </span>
-          {['CBSE', 'ICSE', 'Kerala State SCERT', 'IGCSE', 'IB', 'GCC Boards'].map((board) => (
-            <span
-              key={board}
-              className="px-3 py-1 rounded-full bg-white dark:bg-slate-950 border border-blue-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 shadow-2xs"
-            >
-              {board}
-            </span>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {PROGRAM_PILLARS.map((pillar) => {
-            const Icon = pillar.icon;
-            const isBlue = pillar.accent === 'blue';
-            return (
-              <Link
-                key={pillar.id}
-                to={`/programs#${pillar.id}`}
-                className="group rounded-2xl bg-slate-50/80 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500 p-5 flex flex-col justify-between transition-all hover:shadow-md"
-              >
-                <div>
-                  <div
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center mb-4 ${
-                      isBlue
-                        ? 'bg-blue-100 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300'
-                        : 'bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300'
-                    }`}
-                  >
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <div className="text-[11px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wide">
-                    {pillar.tag}
-                  </div>
-                  <h3 className="text-base font-extrabold text-slate-950 dark:text-white mt-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                    {pillar.title}
-                  </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
-                    {pillar.desc}
-                  </p>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-blue-600 dark:text-blue-400">
-                  <span>Explore Track</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </Link>
-            );
-          })}
         </div>
       </div>
     </section>

@@ -1,13 +1,5 @@
 import React, { useState } from 'react';
-import {
-  MapPin,
-  Globe2,
-  ArrowRight,
-  BookMarked,
-  FileText,
-  Sparkles,
-  CheckCircle2,
-} from 'lucide-react';
+import { MapPin, Globe2, ArrowRight } from 'lucide-react';
 
 interface LocationsAndMaterialsProps {
   onBookTrial: (programLabel: string) => void;
@@ -48,24 +40,22 @@ export const LocationsSection: React.FC<LocationsAndMaterialsProps> = ({ onBookT
   return (
     <section
       id="locations"
-      className="py-16 bg-slate-50/80 dark:bg-slate-900/40 border-b border-slate-200/80 dark:border-slate-800"
+      className="min-h-fit lg:min-h-screen flex flex-col justify-center py-20 lg:py-28 bg-slate-50/80 dark:bg-slate-900/40 border-b border-slate-200/80 dark:border-slate-800"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold uppercase tracking-wider">
-              <MapPin className="w-3.5 h-3.5" />
-              <span>Online Tuition By Location</span>
+            <div className="text-xs font-extrabold uppercase tracking-widest text-blue-600 dark:text-sky-400">
+              Online Tuition By Location
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
               Live 1-on-1 Tuition Across Kerala &amp; Worldwide
             </h2>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300">
-              Flexible IST, GST, GMT &amp; EST time-zone batches matched with native-language and board-specialist mentors.
+              Flexible IST, GST, GMT &amp; EST batches matched with board-specialist mentors.
             </p>
           </div>
 
-          {/* Clean Region Switcher Tabs (No Dropdown) */}
           <div className="inline-flex p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs self-start">
             <button
               type="button"
@@ -77,7 +67,7 @@ export const LocationsSection: React.FC<LocationsAndMaterialsProps> = ({ onBookT
               }`}
             >
               <MapPin className="w-3.5 h-3.5" />
-              <span>Online Tuition in Kerala (14 Districts)</span>
+              <span>Kerala (14 Districts)</span>
             </button>
             <button
               type="button"
@@ -89,13 +79,13 @@ export const LocationsSection: React.FC<LocationsAndMaterialsProps> = ({ onBookT
               }`}
             >
               <Globe2 className="w-3.5 h-3.5" />
-              <span>Online Tuition Abroad (GCC &amp; Global)</span>
+              <span>Abroad (GCC &amp; Global)</span>
             </button>
           </div>
         </div>
 
         {activeRegion === 'kerala' ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3.5">
             {KERALA_DISTRICTS.map((district) => (
               <button
                 key={district}
@@ -104,13 +94,13 @@ export const LocationsSection: React.FC<LocationsAndMaterialsProps> = ({ onBookT
                 className="group p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500 text-left transition-all hover:shadow-sm cursor-pointer"
               >
                 <div className="flex items-center justify-between mb-1.5">
-                  <MapPin className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-amber-500 transition-colors" />
+                  <MapPin className="w-4 h-4 text-blue-600 dark:text-sky-400" />
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-orange-500 transition-colors" />
                 </div>
                 <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
                   {district}
                 </div>
-                <div className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 mt-0.5">
+                <div className="text-[10px] font-semibold text-orange-600 dark:text-amber-400 mt-0.5">
                   Book Free Trial
                 </div>
               </button>
@@ -136,7 +126,7 @@ export const LocationsSection: React.FC<LocationsAndMaterialsProps> = ({ onBookT
                     </div>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[11px] font-bold shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                <span className="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-blue-950/60 text-blue-700 dark:text-sky-300 text-[11px] font-bold shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
                   Book Trial
                 </span>
               </button>
@@ -148,42 +138,100 @@ export const LocationsSection: React.FC<LocationsAndMaterialsProps> = ({ onBookT
   );
 };
 
+interface StudyKitCard {
+  title: string;
+  desc: string;
+  tag: string;
+  bookLabel: string;
+  pastelBg: string;
+  bookGradient: string;
+  spineColor: string;
+}
+
+const BookCoverGraphic: React.FC<{ label: string; gradient: string; spine: string }> = ({
+  label,
+  gradient,
+  spine,
+}) => (
+  <div className="relative w-24 h-32 shrink-0 select-none">
+    {/* Back page stack */}
+    <div className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-r-xl rounded-l-sm bg-white/90 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+    {/* Main Book Cover */}
+    <div
+      className={`relative w-full h-full rounded-r-xl rounded-l-sm bg-gradient-to-br ${gradient} text-white p-3 flex flex-col justify-between shadow-lg overflow-hidden`}
+    >
+      <div className={`absolute left-0 top-0 bottom-0 w-2.5 ${spine}`} />
+      <div className="pl-2 text-[9px] font-extrabold uppercase tracking-wider text-white/80">
+        EduPye Kit
+      </div>
+      <div className="pl-2">
+        <div className="text-xs font-black leading-tight">{label}</div>
+        <div className="mt-1.5 w-8 h-1 rounded-full bg-amber-300" />
+      </div>
+    </div>
+  </div>
+);
+
 export const StudyMaterialsSection: React.FC<LocationsAndMaterialsProps> = ({ onBookTrial }) => {
   const [activeTab, setActiveTab] = useState<'kerala' | 'abroad'>('kerala');
 
-  const keralaMaterials = [
+  const keralaMaterials: StudyKitCard[] = [
     {
-      title: 'SCERT Kerala State Notes (Classes 1–12)',
-      desc: 'Chapter-wise Malayalam & English medium summaries, textbook solutions & SSLC/Plus Two focus guides.',
-      tag: 'SCERT & SSLC / Plus Two',
+      title: 'SCERT Kerala State Notes',
+      desc: 'Malayalam & English medium summaries for SSLC & Plus Two.',
+      tag: 'Classes 1–12',
+      bookLabel: 'SCERT Notes',
+      pastelBg: 'bg-sky-50 dark:bg-sky-950/30 border-sky-200/80 dark:border-sky-800/60',
+      bookGradient: 'from-blue-600 to-sky-500',
+      spineColor: 'bg-blue-900/50',
     },
     {
-      title: 'CBSE / NCERT Concept Capsules',
-      desc: 'Crisp formula sheets, assertion-reason banks & competency-based sample papers.',
-      tag: 'CBSE Grades 1–12',
+      title: 'CBSE & NCERT Capsules',
+      desc: 'Crisp formula sheets, mind maps & sample papers.',
+      tag: 'CBSE Boards',
+      bookLabel: 'NCERT Pro',
+      pastelBg: 'bg-amber-50 dark:bg-amber-950/30 border-amber-200/80 dark:border-amber-800/60',
+      bookGradient: 'from-amber-500 to-orange-500',
+      spineColor: 'bg-orange-800/40',
     },
     {
-      title: 'Solved PYQs & KEAM / NEET Toolkits',
-      desc: 'Last 15 years solved question papers with step-marking keys and video walkthroughs.',
-      tag: 'Board & Entrance PYQs',
+      title: 'Solved PYQs & Entrance Kits',
+      desc: '15-year solved papers for KEAM, NEET & Board exams.',
+      tag: 'PYQ Vault',
+      bookLabel: '15-Yr PYQs',
+      pastelBg: 'bg-indigo-50 dark:bg-indigo-950/30 border-indigo-200/80 dark:border-indigo-800/60',
+      bookGradient: 'from-slate-900 to-blue-900',
+      spineColor: 'bg-amber-400/80',
     },
   ];
 
-  const abroadMaterials = [
+  const abroadMaterials: StudyKitCard[] = [
     {
-      title: 'GCC CBSE & ICSE International Kits',
-      desc: 'Aligned with Indian schools across UAE, Saudi Arabia, Qatar, Oman, Kuwait & Bahrain.',
-      tag: 'GCC CBSE / ICSE',
+      title: 'GCC CBSE & ICSE Kits',
+      desc: 'Synced with Indian schools across UAE, Saudi, Qatar & Oman.',
+      tag: 'GCC Boards',
+      bookLabel: 'GCC Study Kit',
+      pastelBg: 'bg-sky-50 dark:bg-sky-950/30 border-sky-200/80 dark:border-sky-800/60',
+      bookGradient: 'from-blue-600 to-sky-500',
+      spineColor: 'bg-blue-900/50',
     },
     {
-      title: 'IGCSE, Cambridge & IB Worksheets',
-      desc: 'Topic-wise past paper packs, Extended/Core math drills & Lab IA templates.',
-      tag: 'IGCSE / IB',
+      title: 'IGCSE & IB Workbooks',
+      desc: 'Extended/Core math drills, past papers & IA guides.',
+      tag: 'Cambridge / IB',
+      bookLabel: 'IGCSE & IB',
+      pastelBg: 'bg-amber-50 dark:bg-amber-950/30 border-amber-200/80 dark:border-amber-800/60',
+      bookGradient: 'from-amber-500 to-orange-500',
+      spineColor: 'bg-orange-800/40',
     },
     {
-      title: 'UK 11+, US Common Core & SAT Prep',
-      desc: 'Diagnostic workbooks, timed reasoning drills & international curriculum revision packs.',
-      tag: 'UK / USA / Australia',
+      title: 'UK 11+, US & SAT Prep',
+      desc: 'Timed reasoning packs & international exam workbooks.',
+      tag: 'UK / US / AUS',
+      bookLabel: 'Global Prep',
+      pastelBg: 'bg-indigo-50 dark:bg-indigo-950/30 border-indigo-200/80 dark:border-indigo-800/60',
+      bookGradient: 'from-slate-900 to-blue-900',
+      spineColor: 'bg-amber-400/80',
     },
   ];
 
@@ -192,20 +240,19 @@ export const StudyMaterialsSection: React.FC<LocationsAndMaterialsProps> = ({ on
   return (
     <section
       id="study-materials"
-      className="py-16 bg-white dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800"
+      className="min-h-fit lg:min-h-screen flex flex-col justify-center py-20 lg:py-28 bg-white dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-bold uppercase tracking-wider">
-              <BookMarked className="w-3.5 h-3.5 text-amber-500" />
-              <span>Curated Study Materials</span>
+            <div className="text-xs font-extrabold uppercase tracking-widest text-blue-600 dark:text-sky-400">
+              Curated Study Materials
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-              Structured Notes, Solved PYQs &amp; Revision Kits
+              Structured Notes &amp; Revision Kits
             </h2>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300">
-              Every enrolled student receives syllabus-synced digital notes, formula sheets, and exam worksheets.
+              Every student receives syllabus-synced notes, formula sheets, and solved PYQs.
             </p>
           </div>
 
@@ -219,7 +266,7 @@ export const StudyMaterialsSection: React.FC<LocationsAndMaterialsProps> = ({ on
                   : 'text-slate-600 dark:text-slate-300'
               }`}
             >
-              Study Materials in Kerala
+              Kerala Study Kits
             </button>
             <button
               type="button"
@@ -230,56 +277,41 @@ export const StudyMaterialsSection: React.FC<LocationsAndMaterialsProps> = ({ on
                   : 'text-slate-600 dark:text-slate-300'
               }`}
             >
-              Study Materials Abroad
+              Abroad Study Kits
             </button>
           </div>
         </div>
 
-        {/* Curriculum Pills */}
-        <div className="mb-6 flex flex-wrap items-center gap-2">
-          {['CBSE', 'ICSE', 'Kerala State SCERT', 'IGCSE', 'IB', 'GCC Boards'].map((board) => (
-            <span
-              key={board}
-              className="px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-[11px] font-bold text-blue-800 dark:text-blue-300"
-            >
-              {board}
-            </span>
-          ))}
-        </div>
-
+        {/* Pastel-Tinted Study Kit Cards with Bold Book Cover Graphics */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {items.map((item) => (
             <div
               key={item.title}
-              className="rounded-2xl bg-slate-50/80 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800 p-6 flex flex-col justify-between hover:border-amber-400 dark:hover:border-amber-600 transition-all"
+              className={`rounded-3xl border p-6 flex items-center gap-5 transition-all hover:shadow-md ${item.pastelBg}`}
             >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[11px] font-bold">
-                    {item.tag}
-                  </span>
-                  <FileText className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                </div>
-                <h3 className="text-base font-extrabold text-slate-950 dark:text-white">
+              <BookCoverGraphic
+                label={item.bookLabel}
+                gradient={item.bookGradient}
+                spine={item.spineColor}
+              />
+
+              <div className="flex-1 min-w-0 space-y-2">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-slate-900 text-[10px] font-extrabold text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700">
+                  {item.tag}
+                </span>
+                <h3 className="text-base font-extrabold text-slate-950 dark:text-white leading-snug">
                   {item.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   {item.desc}
                 </p>
-              </div>
-
-              <div className="mt-5 pt-4 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                  Included with Tuition
-                </span>
                 <button
                   type="button"
                   onClick={() => onBookTrial(`Study Materials — ${item.title}`)}
-                  className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  className="pt-1 text-xs font-extrabold text-blue-700 dark:text-sky-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
                 >
-                  <Sparkles className="w-3 h-3 text-amber-500" />
-                  Request Sample
+                  <span>Request Sample</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
