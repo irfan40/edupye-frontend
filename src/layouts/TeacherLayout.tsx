@@ -4,7 +4,7 @@ import {
   Home, Library, BookOpen, Upload, CalendarDays, HelpCircle, ClipboardList, FileText, FolderPlus,
   BookMarked, Users, GraduationCap, Tv, Presentation, Gamepad2, ShoppingCart, Search, Trophy,
   MessageSquare, BookCopy, Mic, Video, Brain, ListChecks, Layers, GitBranch, LineChart, NotebookPen,
-  Bookmark, ChevronDown, MonitorUp, LogOut, Globe, Menu, X, User
+  Bookmark, MonitorUp, LogOut, Globe, Menu, X, User
 } from 'lucide-react';
 import teacherProfileImg from '../assets/user.png';
 import cardSmartboard from '../assets/card-smartboard.png';
@@ -13,7 +13,6 @@ import cardSlide from '../assets/card-slide.png';
 import cardInfographics from '../assets/card-infographics.png';
 import { EdupyeLogo } from '../components/common/EdupyeLogo';
 import { authService } from '../services/authService';
-import { teacherProfileService } from '../services/teacherProfileService';
 import { TeacherMenuGroup } from '../types/teacher';
 import { CreateAction, QuickLink } from '../types/common';
 import TeacherAIChatBot from '../components/teacher/TeacherAIChatBot';
@@ -118,8 +117,6 @@ export default function TeacherLayout() {
   const location = useLocation();
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [department, setDepartment] = useState('Department');
-  const [subject, setSubject] = useState('Subject');
   const [currentUser, setCurrentUser] = useState(authService.getCurrentUser());
 
   // Determine if the current teacher is registered as a Tuition Teacher / assigned a tutor profile
@@ -181,18 +178,6 @@ export default function TeacherLayout() {
       if (isMounted && user) {
         setCurrentUser(user);
       }
-      const cached = teacherProfileService.getCachedProfile();
-      const activeDept =
-        cached?.preferences?.activeDepartment ||
-        cached?.department ||
-        user?.teacherDetails?.department;
-      const activeSub =
-        cached?.preferences?.activeSubject ||
-        cached?.subjects?.[0] ||
-        user?.teacherDetails?.subjects?.[0];
-
-      if (activeDept) setDepartment(activeDept);
-      if (activeSub) setSubject(activeSub);
     };
 
     syncProfile();
@@ -269,62 +254,32 @@ export default function TeacherLayout() {
 
       {/* 2. Main Portal Area */}
       <section className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex h-16 shrink-0 items-center justify-between bg-white px-4 md:px-8 border-b border-[#e2ebf4] z-10 gap-3">
+        <header className="flex h-16 shrink-0 items-center justify-between bg-white px-3 sm:px-4 md:px-8 border-b border-[#e2ebf4] z-10 gap-2 min-w-0">
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileNavOpen((v) => !v)}
-            className="md:hidden p-1.5 text-[#254b73] hover:bg-slate-100 rounded-lg"
+            className="md:hidden p-1.5 text-[#254b73] hover:bg-slate-100 rounded-lg shrink-0"
             aria-label="Toggle menu"
           >
             {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
-          <div className="flex items-center gap-2 md:gap-3">
-            <div className="relative">
-              <select
-                value={department}
-                onChange={(e) => setDepartment(e.target.value)}
-                className="appearance-none bg-[#e3edf7] text-[#1c3352] pl-3 pr-7 py-1.5 md:py-2 rounded-xl text-xs font-bold border-none outline-none cursor-pointer hover:bg-[#d5e6f5] transition-colors"
-              >
-                <option value="Department">Department</option>
-                <option value="Science">Science</option>
-                <option value="Mathematics">Mathematics</option>
-                <option value="Humanities">Humanities</option>
-              </select>
-              <ChevronDown className="w-3.5 h-3.5 text-[#1c3352] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none stroke-[2.5]" />
-            </div>
-
-            <div className="relative">
-              <select
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                className="appearance-none bg-[#e3edf7] text-[#1c3352] pl-3 pr-7 py-1.5 md:py-2 rounded-xl text-xs font-bold border-none outline-none cursor-pointer hover:bg-[#d5e6f5] transition-colors"
-              >
-                <option value="Subject">Subject</option>
-                <option value="Physics">Physics</option>
-                <option value="Chemistry">Chemistry</option>
-                <option value="Biology">Biology</option>
-              </select>
-              <ChevronDown className="w-3.5 h-3.5 text-[#1c3352] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none stroke-[2.5]" />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 md:gap-5 text-[#214d7d]">
+          <div className="flex items-center justify-end gap-2 sm:gap-3 md:gap-5 text-[#214d7d] flex-1 min-w-0">
             <ThemeToggle />
-            <button aria-label="Language" className="p-1 rounded-full hover:bg-slate-100 transition-colors cursor-pointer hidden sm:block">
+            <button aria-label="Language" className="p-1 rounded-full hover:bg-slate-100 transition-colors cursor-pointer hidden sm:block shrink-0">
               <Globe className="h-5 w-5 text-[#1c3352] stroke-[2]" />
             </button>
 
-            <div className="relative w-36 sm:w-64 md:w-72">
+            <div className="relative flex-1 min-w-0 max-w-[200px] sm:max-w-xs md:w-72 md:flex-none">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#264973]" />
               <input
                 aria-label="Search"
                 placeholder="Search..."
-                className="h-9 w-full rounded-xl bg-[#e3edf7] pl-10 pr-4 text-xs font-medium text-[#264973] outline-none focus:ring-2 focus:ring-[#264973]/30"
+                className="h-9 w-full rounded-xl bg-[#e3edf7] pl-10 pr-3 text-xs font-medium text-[#264973] outline-none focus:ring-2 focus:ring-[#264973]/30"
               />
             </div>
 
-            <button aria-label="Achievements" className="p-1 rounded-full hover:bg-slate-100 transition-colors cursor-pointer hidden sm:block">
+            <button aria-label="Achievements" className="p-1 rounded-full hover:bg-slate-100 transition-colors cursor-pointer hidden sm:block shrink-0">
               <Trophy className="h-5 w-5 text-[#1c3352] stroke-[2]" />
             </button>
 
