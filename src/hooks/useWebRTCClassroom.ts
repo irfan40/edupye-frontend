@@ -53,6 +53,7 @@ export interface UseWebRTCClassroomOptions {
   role?: LiveClassRole;
   userName?: string;
   autoJoin?: boolean;
+  initialVideoOff?: boolean;
   onSessionEnded?: () => void;
   onForceLogout?: (reason?: string) => void;
   onWhiteboardSync?: (elements: any[]) => void;
@@ -72,6 +73,7 @@ export function useWebRTCClassroom({
   role = 'student',
   userName,
   autoJoin = false,
+  initialVideoOff = false,
   onSessionEnded,
   onForceLogout,
   onWhiteboardSync,
@@ -88,7 +90,7 @@ export function useWebRTCClassroom({
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
   const [screenStream, setScreenStream] = useState<MediaStream | null>(null);
   const [isAudioMuted, setIsAudioMuted] = useState(false);
-  const [isVideoMuted, setIsVideoMuted] = useState(false);
+  const [isVideoMuted, setIsVideoMuted] = useState(Boolean(initialVideoOff));
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [hasPermissionError, setHasPermissionError] = useState(false);
   const [permissionErrorMessage, setPermissionErrorMessage] = useState<string | null>(null);
@@ -114,6 +116,7 @@ export function useWebRTCClassroom({
   const iceServersRef = useRef<RTCIceServerConfig[]>(getClientWebRTCConfig().iceServers);
   const heartbeatTimerRef = useRef<any>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
+  const screenStreamRef = useRef<MediaStream | null>(null);
   const originalVideoTrackRef = useRef<MediaStreamTrack | null>(null);
   const myPeerIdRef = useRef<string>('');
 
@@ -157,10 +160,10 @@ export function useWebRTCClassroom({
 
     let stream: MediaStream | null = null;
     try {
-      // Try full audio & video
+      // Respect initialVideoOff so camera hardware isn't spun up unnecessarily on join
       stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true },
-        video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+        video: initialVideoOff ? false : { width: { ideal: 1280 }, height: { ideal: 720 } },
       });
       setHasPermissionError(false);
       setPermissionErrorMessage(null);
@@ -211,7 +214,7 @@ export function useWebRTCClassroom({
       });
     }
     return stream;
-  }, []);
+  }, [initialVideoOff]);
 
   // 2. Fetch configured ICE servers (STUN/TURN)
   const fetchIceConfig = useCallback(async () => {
@@ -935,30 +938,131 @@ export function useWebRTCClassroom({
     });
   }, [isAudioMuted, isVideoMuted, sendSignalling]);
 
-  const toggleVideo = useCallback(() => {
-    if (!localStreamRef.current) return;
-    const vTracks = localStreamRef.current.getVideoTracks();
+  const toggleVideo = useCallback(async () => {
     const nextMuted = !isVideoMuted;
-    vTracks.forEach((t) => {
-      t.enabled = !nextMuted;
-    });
-    setIsVideoMuted(nextMuted);
 
-    sendSignalling({
-      type: 'media-state',
-      isMicMuted: isAudioMuted,
-      isVideoMuted: nextMuted,
-    });
-  }, [isAudioMuted, isVideoMuted, sendSignalling]);
+    if (nextMuted) {
+      // 1. Turning Camera OFF: fully stop hardware video tracks & release webcam LED
+      if (localStreamRef.current) {
+        localStreamRef.current.getVideoTracks().forEach((t) => {
+          t.stop();
+          localStreamRef.current?.removeTrack(t);
+        });
+        setLocalStream(new MediaStream(localStreamRef.current.getTracks()));
+      }
+      if (originalVideoTrackRef.current) {
+        originalVideoTrackRef.current.stop();
+        originalVideoTrackRef.current = null;
+      }
+
+      // 2. Replace outbound video sender track with null (unless actively screen sharing)
+      if (!isScreenSharing) {
+        peerConnectionsRef.current.forEach((pc, peerId) => {
+          const videoSender =
+            pc.getSenders().find((s) => s.track && s.track.kind === 'video') ||
+            pc.getSenders().find((s) => {
+              const transceivers = pc.getTransceivers ? pc.getTransceivers() : [];
+              return transceivers.some(
+                (t) => t.sender === s && (t.receiver.track?.kind === 'video' || (t as any).mid === 'video')
+              );
+            });
+          if (videoSender) {
+            videoSender.replaceTrack(null).catch((err) => {
+              console.warn(`[WebRTC] replaceTrack(null) failed for ${peerId}:`, err);
+            });
+          }
+        });
+      }
+
+      setIsVideoMuted(true);
+      sendSignalling({
+        type: 'media-state',
+        isMicMuted: isAudioMuted,
+        isVideoMuted: true,
+        isScreenSharing,
+      });
+      return;
+    }
+
+    // Turning Camera ON: re-acquire a fresh hardware video track without interrupting audio
+    try {
+      const camStream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false,
+      });
+      const newVideoTrack = camStream.getVideoTracks()[0];
+      if (!newVideoTrack) {
+        throw new Error('No camera video track available');
+      }
+
+      originalVideoTrackRef.current = newVideoTrack;
+      setHasPermissionError(false);
+      setPermissionErrorMessage(null);
+
+      if (!localStreamRef.current) {
+        const freshStream = new MediaStream([newVideoTrack]);
+        localStreamRef.current = freshStream;
+        setLocalStream(freshStream);
+      } else {
+        localStreamRef.current.getVideoTracks().forEach((t) => {
+          t.stop();
+          localStreamRef.current?.removeTrack(t);
+        });
+        localStreamRef.current.addTrack(newVideoTrack);
+        setLocalStream(new MediaStream(localStreamRef.current.getTracks()));
+      }
+
+      if (!isScreenSharing) {
+        peerConnectionsRef.current.forEach((pc, peerId) => {
+          const videoSender =
+            pc.getSenders().find((s) => s.track && s.track.kind === 'video') ||
+            pc.getSenders().find((s) => {
+              const transceivers = pc.getTransceivers ? pc.getTransceivers() : [];
+              return transceivers.some(
+                (t) => t.sender === s && (t.receiver.track?.kind === 'video' || (t as any).mid === 'video')
+              );
+            });
+
+          if (videoSender) {
+            videoSender.replaceTrack(newVideoTrack).catch((err) => {
+              console.warn(`[WebRTC] replaceTrack(newVideoTrack) failed for ${peerId}:`, err);
+            });
+          } else if (localStreamRef.current) {
+            try {
+              pc.addTrack(newVideoTrack, localStreamRef.current);
+            } catch (err) {
+              console.warn(`[WebRTC] addTrack(newVideoTrack) failed for ${peerId}:`, err);
+            }
+          }
+        });
+      }
+
+      setIsVideoMuted(false);
+      sendSignalling({
+        type: 'media-state',
+        isMicMuted: isAudioMuted,
+        isVideoMuted: false,
+        isScreenSharing,
+      });
+    } catch (err: any) {
+      console.warn('[WebRTC] Could not re-enable camera:', err?.message);
+      setIsVideoMuted(true);
+      setHasPermissionError(true);
+      setPermissionErrorMessage(
+        'Camera unavailable or permission denied. Continuing with audio only.'
+      );
+    }
+  }, [isAudioMuted, isVideoMuted, isScreenSharing, sendSignalling]);
 
   const stopScreenShare = useCallback(
     (customStream?: MediaStream | null) => {
-      const streamToStop = customStream || screenStream;
+      const streamToStop = customStream || screenStreamRef.current || screenStream;
       if (streamToStop) {
         streamToStop.getTracks().forEach((t) => {
           t.stop();
         });
       }
+      screenStreamRef.current = null;
       setScreenStream(null);
       setIsScreenSharing(false);
 
@@ -1009,6 +1113,7 @@ export function useWebRTCClassroom({
           throw new Error('No video track found in screen capture stream');
         }
 
+        screenStreamRef.current = displayStream;
         setScreenStream(displayStream);
         setIsScreenSharing(true);
 
@@ -1207,14 +1312,19 @@ export function useWebRTCClassroom({
   }, [sendSignalling]);
 
   const leaveClass = useCallback(() => {
-    // Stop all local tracks
+    // Stop all local media, camera, and screen share hardware tracks
     if (localStreamRef.current) {
       localStreamRef.current.getTracks().forEach((t) => t.stop());
       localStreamRef.current = null;
       setLocalStream(null);
     }
-    if (screenStream) {
-      screenStream.getTracks().forEach((t) => t.stop());
+    if (originalVideoTrackRef.current) {
+      originalVideoTrackRef.current.stop();
+      originalVideoTrackRef.current = null;
+    }
+    if (screenStreamRef.current) {
+      screenStreamRef.current.getTracks().forEach((t) => t.stop());
+      screenStreamRef.current = null;
       setScreenStream(null);
     }
 
@@ -1241,7 +1351,7 @@ export function useWebRTCClassroom({
 
     setConnectionStatus('disconnected');
     setParticipants(new Map());
-  }, [screenStream]);
+  }, []);
 
   const endClass = useCallback(async () => {
     sendSignalling({ type: 'end-session' });

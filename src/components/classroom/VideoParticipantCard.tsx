@@ -104,13 +104,17 @@ export const VideoParticipantCard: React.FC<VideoParticipantCardProps> = ({
         isSpeaking ? 'border-sky-400 ring-2 ring-sky-400/40' : 'border-slate-800'
       } ${className}`}
     >
-      {/* Video Element */}
+      {/* Video Element (hidden/cleared when camera is off so last frame never lingers) */}
       <video
         ref={(el) => {
           videoRef.current = el;
-          if (el && participant.stream && el.srcObject !== participant.stream) {
-            el.srcObject = participant.stream;
-            el.play().catch(() => {});
+          if (el) {
+            if (isVideoOff) {
+              if (el.srcObject && isLocal) el.srcObject = null;
+            } else if (participant.stream && el.srcObject !== participant.stream) {
+              el.srcObject = participant.stream;
+              el.play().catch(() => {});
+            }
           }
         }}
         autoPlay
