@@ -70,7 +70,7 @@ interface SidebarNavItem {
 }
 
 const SIDEBAR_TOP_ITEMS_BEFORE: SidebarNavItem[] = [
-  { label: 'Home', path: '/research', icon: Home },
+  { label: 'Home', path: '/research/dashboard', icon: Home },
 ];
 
 const SIDEBAR_TOP_ITEMS_AFTER: SidebarNavItem[] = [
@@ -321,8 +321,8 @@ function ResearchLayoutInner({ children }: ResearchLayoutProps) {
   };
 
   const isActiveRoute = (path: string) => {
-    if (path === '/research') {
-      return location.pathname === '/research' || location.pathname === '/research/';
+    if (path === '/research/dashboard') {
+      return location.pathname === '/research/dashboard' || location.pathname === '/research/dashboard/';
     }
     return location.pathname.startsWith(path);
   };

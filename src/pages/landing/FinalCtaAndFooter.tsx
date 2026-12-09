@@ -103,6 +103,9 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
     footerContact?.copyrightText ||
     `© ${new Date().getFullYear()} EduPye Inc. All rights reserved.`;
 
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
+
   const handleLinkClick = (label: string, route?: string) => {
     if (label === 'Contact') {
       onOpenDemo();
@@ -122,6 +125,7 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
     }
     const info = FOOTER_INFO_PAGES[label];
     if (info) {
+      setNewsletterSubscribed(false);
       setInfoModal(info);
     }
   };
@@ -134,7 +138,7 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
         { label: 'Exam Cracker', route: '/programs#exam-cracker' },
         { label: 'Genius Kid', route: '/programs#genius-kid' },
         { label: 'Techno Kid', route: '/programs#techno-kid' },
-        { label: 'Commerce (CA / CMA)', route: '/programs#commerce' },
+        { label: 'Commerce (CA / ACCA / CMA)', route: '/courses#commerce' },
         { label: 'Mock tests', route: '/programs#exam-cracker' },
       ],
     },
@@ -176,17 +180,22 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
   const whatsappUrl = `https://wa.me/${publicLinksConfig.whatsappNumber}`;
 
   return (
-    <footer className="relative overflow-hidden text-white">
-      <div
-        className="relative bg-cover bg-bottom bg-no-repeat min-h-[580px] sm:min-h-[640px] flex flex-col justify-between"
-        style={{
-          backgroundImage: `url(${footerLandscapeImg})`,
-        }}
-      >
-        {/* Top twilight sky scrim so logo & footer columns remain crisp */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0A1436]/85 via-[#13255B]/45 to-transparent pointer-events-none" />
+    <footer className="relative z-10 overflow-hidden text-white">
+      <div className="relative min-h-[580px] sm:min-h-[640px] flex flex-col justify-between">
+        {/* Decorative Background Illustration & Top Scrim (Non-interactive z-0) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 z-0 bg-cover bg-bottom bg-no-repeat"
+          style={{
+            backgroundImage: `url(${footerLandscapeImg})`,
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 z-0 bg-gradient-to-b from-[#0A1436]/85 via-[#13255B]/45 to-transparent"
+        />
 
-        <div className="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 pt-14 sm:pt-16 pb-8">
+        <div className="relative z-20 pointer-events-auto max-w-7xl w-full mx-auto px-5 sm:px-8 pt-14 sm:pt-16 pb-8">
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-x-8 gap-y-10">
             {/* Top-Left Brand + Contact */}
             <div className="col-span-2 md:col-span-4 lg:col-span-4 lg:pr-8">
@@ -252,7 +261,7 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
                       <button
                         type="button"
                         onClick={() => handleLinkClick(item.label, item.route)}
-                        className="text-left hover:text-amber-300 transition-colors cursor-pointer"
+                        className="text-left inline-block hover:text-amber-300 hover:translate-x-0.5 transition-all cursor-pointer"
                       >
                         {item.label}
                       </button>
@@ -268,7 +277,7 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
         <div className="h-32 sm:h-44" />
 
         {/* Bottom Floating White Copyright Pill Bar */}
-        <div className="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-8 pb-5">
+        <div className="relative z-20 pointer-events-auto max-w-6xl w-full mx-auto px-4 sm:px-8 pb-5">
           <div className="rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md text-slate-700 dark:text-slate-300 px-5 sm:px-7 py-3.5 shadow-xl border border-white/60 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-3 text-xs sm:text-sm font-medium">
             <span>{copyrightText}</span>
             <div className="flex items-center gap-6">
@@ -314,6 +323,38 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {infoModal.description}
             </p>
+            {infoModal.title.includes('Newsletter') && (
+              <div className="pt-1">
+                {newsletterSubscribed ? (
+                  <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                    You&apos;re subscribed! Watch your inbox for weekly EduPye study guides.
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (newsletterEmail.trim()) setNewsletterSubscribed(true);
+                    }}
+                    className="flex gap-2"
+                  >
+                    <input
+                      type="email"
+                      required
+                      value={newsletterEmail}
+                      onChange={(e) => setNewsletterEmail(e.target.value)}
+                      placeholder="Enter your email address..."
+                      className="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-600"
+                    />
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold cursor-pointer"
+                    >
+                      Subscribe
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
             <div className="pt-2 flex justify-end gap-2">
               <button
                 type="button"

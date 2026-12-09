@@ -133,17 +133,17 @@ export default function ResearcherOnboarding() {
         goal: profile?.researchGoals?.primaryGoals?.[0] || 'Literature review',
       });
       toast.success('Researcher profile created successfully! Welcome to EduPye.');
-      navigate('/research');
+      navigate('/research/dashboard');
     } catch {
       toast.error('Entering research workspace...');
-      navigate('/research');
+      navigate('/research/dashboard');
     } finally {
       setIsCompleting(false);
     }
   };
 
   const handleDirectDashboardSkip = () => {
-    navigate('/research');
+    navigate('/research/dashboard');
   };
 
   if (isLoading || !profile) {

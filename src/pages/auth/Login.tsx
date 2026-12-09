@@ -58,7 +58,7 @@ export default function Login() {
       return target.startsWith('/tuition-provider') || target.startsWith('/tuition') || target.startsWith('/live') || target.startsWith('/teacher');
     }
     if (role === 'researcher') {
-      return target.startsWith('/research') || target.startsWith('/onboarding/researcher');
+      return target.startsWith('/research/') || target.startsWith('/onboarding/researcher');
     }
     if (role === 'company' || role === 'institution') {
       return target.startsWith('/institution');
@@ -95,7 +95,7 @@ export default function Login() {
         // ignore error
       }
       if (session.researcherDetails?.onboardingCompleted || isCompleted) {
-        navigate('/research');
+        navigate('/research/dashboard');
       } else {
         navigate('/onboarding/researcher');
       }

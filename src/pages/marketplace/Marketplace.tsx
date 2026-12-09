@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Search,
   Filter,
@@ -19,10 +19,130 @@ import { ICourse, CourseFilterQuery } from '../../types/course';
 import { Loader } from '../../components/ui/Loader';
 import { useToast } from '../../hooks/useToast';
 import { authService } from '../../services/authService';
+import { DemoModal } from '../landing/DemoModal';
 import logoImg from '../../assets/logo.png';
+
+type CommerceCategory = 'all' | 'indian' | 'global' | 'integrated';
+
+interface CommerceCourseItem {
+  code: string;
+  monogram: string;
+  fullTitle: string;
+  tag: string;
+  meta: string;
+  group: Exclude<CommerceCategory, 'all'>;
+  portraitUrl?: string;
+}
+
+const COMMERCE_COURSES: CommerceCourseItem[] = [
+  {
+    code: 'CA',
+    monogram: 'CA',
+    fullTitle: 'Chartered Accountancy',
+    tag: 'ICAI Track',
+    meta: 'After Class 12 • 3 Levels',
+    group: 'indian',
+  },
+  {
+    code: 'ACCA',
+    monogram: 'AC',
+    fullTitle: 'Association of Chartered Certified Accountants',
+    tag: 'Global UK',
+    meta: '13 Papers • Global Recognition',
+    group: 'global',
+  },
+  {
+    code: 'CMA USA',
+    monogram: 'CM',
+    fullTitle: 'Certified Management Accountant',
+    tag: 'IMA Global',
+    meta: '2 Parts • 6–9 Months',
+    group: 'global',
+  },
+  {
+    code: 'EA',
+    monogram: 'EA',
+    fullTitle: 'Enrolled Agent',
+    tag: 'US Tax',
+    meta: '3 Parts • IRS License',
+    group: 'global',
+  },
+  {
+    code: 'CMA IND',
+    monogram: 'IN',
+    fullTitle: 'Cost and Management Accountant',
+    tag: 'ICMAI Track',
+    meta: 'After Class 12 • 3 Levels',
+    group: 'indian',
+  },
+  {
+    code: 'CS',
+    monogram: 'CS',
+    fullTitle: 'Company Secretary',
+    tag: 'ICSI Track',
+    meta: 'Corporate Law • 3 Stages',
+    group: 'indian',
+  },
+  {
+    code: 'CPA',
+    monogram: 'CP',
+    fullTitle: 'Certified Public Accountant',
+    tag: 'US CPA',
+    meta: '4 Sections • Global Audit',
+    group: 'global',
+  },
+  {
+    code: 'DipIFR',
+    monogram: 'IF',
+    fullTitle: 'Diploma in International Financial Reporting',
+    tag: 'ACCA IFRS',
+    meta: '6 Months • IFRS Mastery',
+    group: 'global',
+  },
+  {
+    code: 'B.Com + CA',
+    monogram: 'B+',
+    fullTitle: 'Integrated B.Com with Chartered Accountancy',
+    tag: 'Degree + Pro',
+    meta: '3 Years • Dual Qualification',
+    group: 'integrated',
+  },
+  {
+    code: 'B.Com + ACCA',
+    monogram: 'BA',
+    fullTitle: 'Integrated B.Com with ACCA',
+    tag: 'Degree + Global',
+    meta: '3 Years • 9 Exemptions',
+    group: 'integrated',
+  },
+  {
+    code: 'B.Com + CMA USA',
+    monogram: 'BC',
+    fullTitle: 'Integrated B.Com with CMA USA',
+    tag: 'Degree + Global',
+    meta: '3 Years • Degree + IMA',
+    group: 'integrated',
+  },
+  {
+    code: 'MBA + ACCA',
+    monogram: 'MA',
+    fullTitle: 'Postgraduate MBA with ACCA',
+    tag: 'PG + Global',
+    meta: '2 Years • Leadership + UK',
+    group: 'integrated',
+  },
+];
+
+const COMMERCE_TABS: { id: CommerceCategory; label: string }[] = [
+  { id: 'all', label: 'All (12)' },
+  { id: 'indian', label: 'Indian Statutory (CA, CMA, CS)' },
+  { id: 'global', label: 'Global Finance (ACCA, CMA USA, CPA, EA, DipIFR)' },
+  { id: 'integrated', label: 'Integrated Degrees' },
+];
 
 export default function Marketplace() {
   const navigate = useNavigate();
+  const location = useLocation();
   const toast = useToast();
   const [courses, setCourses] = useState<ICourse[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
@@ -33,6 +153,14 @@ export default function Marketplace() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedLevel, setSelectedLevel] = useState('All');
   const [selectedSort, setSelectedSort] = useState<'newest' | 'popular' | 'price_asc' | 'price_desc'>('newest');
+  const [isDemoOpen, setIsDemoOpen] = useState(false);
+  const [selectedCommerceCourse, setSelectedCommerceCourse] = useState<string | undefined>(undefined);
+  const [commerceTab, setCommerceTab] = useState<CommerceCategory>('all');
+
+  const filteredCommerceCourses =
+    commerceTab === 'all'
+      ? COMMERCE_COURSES
+      : COMMERCE_COURSES.filter((c) => c.group === commerceTab);
 
   const currentUser = authService.getCurrentUser();
 
@@ -60,6 +188,15 @@ export default function Marketplace() {
   useEffect(() => {
     fetchCourses();
   }, [selectedCategory, selectedLevel, selectedSort]);
+
+  useEffect(() => {
+    if (location.hash) {
+      const id = location.hash.slice(1);
+      setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+    }
+  }, [location.hash]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -137,7 +274,7 @@ export default function Marketplace() {
       </header>
 
       {/* Hero Banner */}
-      <section className="bg-gradient-to-b from-white to-[#f0f6fc] border-b border-slate-200/80 py-12 px-4 sm:px-8">
+      <section className="bg-gradient-to-b from-white to-[#f0f6fc] border-b border-slate-200/80 py-10 px-4 sm:px-8">
         <div className="max-w-4xl mx-auto text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-[#0091ff] border border-blue-200/60 text-xs font-bold">
             <Sparkles className="w-3.5 h-3.5" />
@@ -174,10 +311,111 @@ export default function Marketplace() {
         </div>
       </section>
 
+      {/* Full-Bleed Edge-to-Edge Commerce Courses Section */}
+      <section id="commerce" className="w-full bg-[#0B2447] py-16 lg:py-20 text-white">
+        <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-14 space-y-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold uppercase tracking-wider">
+                Commerce
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-black tracking-tight">
+                Professional &amp; Integrated Commerce Courses
+              </h2>
+              <p className="text-sm text-sky-100/85">
+                Explore CA, ACCA, CMA USA, EA, CMA IND, CS, CPA, DipIFR &amp; integrated degree tracks with live mentoring.
+              </p>
+            </div>
+
+            {/* Interactive Commerce Filter Tabs */}
+            <div className="flex flex-wrap gap-2">
+              {COMMERCE_TABS.map((tab) => {
+                const isActive = commerceTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setCommerceTab(tab.id)}
+                    className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-amber-400 text-slate-950 shadow-md'
+                        : 'bg-white/10 hover:bg-white/20 text-sky-100 border border-white/15'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Spacious Two-Zone Card Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {filteredCommerceCourses.map((item) => (
+              <div
+                key={item.code}
+                className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-white via-sky-50 to-blue-100/80 border border-sky-200/80 p-6 min-h-[210px] flex justify-between shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200"
+              >
+                {/* Left Content Zone (68%) */}
+                <div className="w-[68%] flex flex-col justify-between z-10 pr-2">
+                  <div>
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-900 text-[10px] font-extrabold uppercase tracking-wide mb-2.5">
+                      {item.tag}
+                    </span>
+                    <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight leading-none">
+                      {item.code}
+                    </h3>
+                    <p className="text-sm text-slate-600 mt-1.5 leading-snug">
+                      {item.fullTitle}
+                    </p>
+                    <p className="text-xs font-medium text-sky-800 mt-3">
+                      {item.meta}
+                    </p>
+                  </div>
+
+                  <div className="pt-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCommerceCourse(`Commerce — ${item.code} (${item.fullTitle})`);
+                        setIsDemoOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0B2447] hover:bg-[#19376D] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                    >
+                      <span>Know More</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Right Visual Zone (32%) — Future Photo-Ready Cutout Slot */}
+                <div
+                  data-slot="imageSlot"
+                  className="w-[32%] relative flex items-end justify-end pointer-events-none select-none"
+                >
+                  <div className="absolute -bottom-4 -right-4 w-28 h-28 rounded-full bg-sky-300/30 blur-xl" />
+                  {item.portraitUrl ? (
+                    <img
+                      src={item.portraitUrl}
+                      alt={item.code}
+                      className="relative z-10 max-h-[165px] object-contain object-bottom"
+                    />
+                  ) : (
+                    <span className="relative z-10 text-5xl font-black text-blue-900 opacity-10 leading-none tracking-tighter">
+                      {item.monogram}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Catalog & Filter Section */}
-      <main className="flex-1 max-w-7xl mx-auto w-full p-4 sm:p-8 space-y-6">
+      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-8 pb-12 space-y-6">
         {/* Filters Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+        <div className="mt-8 mb-10 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
           {/* Categories Horizontal Scroll */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
             {(categories.length > 0
@@ -346,6 +584,12 @@ export default function Marketplace() {
           <Link to="/cookies" className="hover:text-slate-800 transition-colors">Cookie Settings</Link>
         </div>
       </footer>
+
+      <DemoModal
+        isOpen={isDemoOpen}
+        onClose={() => setIsDemoOpen(false)}
+        defaultProgram={selectedCommerceCourse}
+      />
     </div>
   );
 }

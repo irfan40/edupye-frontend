@@ -4,7 +4,6 @@ import {
   BookOpen,
   Sparkles,
   Cpu,
-  Briefcase,
   ArrowRight,
   Clock,
   CheckCircle2,
@@ -206,57 +205,11 @@ const TECHNO_KID_PROGRAMS: ProgramCardItem[] = [
   },
 ];
 
-const COMMERCE_TRACKS = [
-  {
-    code: 'CA',
-    title: 'Chartered Accountancy (CA)',
-    body: 'ICAI Certified Track',
-    levels: ['CA Foundation', 'CA Intermediate (Group 1 & 2)', 'CA Final'],
-    duration: '6 – 12 Months / Level',
-    eligibility: 'Class 12 / Graduates / Inter Pass',
-    modes: ['Live Online', '1-on-1 Mentoring', 'Hybrid LMS'],
-    highlights: [
-      'Rank-holder CA faculty & ICAI RTP/MTP mastery',
-      'Daily Accounts, Law, Costing & Taxation clinics',
-      'Evaluated mock test series with step-marking feedback',
-    ],
-  },
-  {
-    code: 'CMA-IN',
-    title: 'CMA India (ICMAI)',
-    body: 'Cost & Management Accounting',
-    levels: ['Foundation', 'Intermediate', 'Final'],
-    duration: '6 – 10 Months / Level',
-    eligibility: 'Class 10/12 & Commerce Graduates',
-    modes: ['Live Online', 'Small Batch', 'Hybrid LMS'],
-    highlights: [
-      'Structured ICMAI syllabus & practical Costing labs',
-      '1-on-1 doubt clearing & case-study workshops',
-      '365-day SmartBoard recordings & revision marathons',
-    ],
-  },
-  {
-    code: 'CMA-US',
-    title: 'CMA USA (IMA)',
-    body: 'Global Management Accountant',
-    levels: ['Part 1: Financial Planning & Analytics', 'Part 2: Strategic Financial Management'],
-    duration: '6 – 9 Months Fast-Track',
-    eligibility: 'Graduates & Working Professionals',
-    modes: ['Weekend Live', 'Weekday Evening', '1-on-1'],
-    highlights: [
-      'Gleim / Hock pattern MCQs & essay writing drills',
-      'Exam-window strategy & global placement guidance',
-      'Flexible IST / GCC / Global live mentor sessions',
-    ],
-  },
-];
-
 const CATEGORY_TABS = [
   { id: 'exam-cracker', label: 'Exam Cracker', icon: Flame },
   { id: 'subject-tuition', label: 'Subject Tuition', icon: BookOpen },
   { id: 'genius-kid', label: 'Genius Kid', icon: Sparkles },
   { id: 'techno-kid', label: 'Techno Kid', icon: Cpu },
-  { id: 'commerce', label: 'Commerce (CA / CMA)', icon: Briefcase },
 ];
 
 export default function ProgramsPage() {
@@ -291,7 +244,7 @@ export default function ProgramsPage() {
         <span className="bg-amber-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded-full text-[11px]">
           Admissions Open
         </span>
-        <span>2026–27 1-on-1 Tuition, Exam Cracker &amp; Commerce Batches Enrolling Now</span>
+        <span>2026–27 1-on-1 Tuition, Exam Cracker &amp; Genius Kid Batches Enrolling Now</span>
         <button
           type="button"
           onClick={() => openEnquiry('Free Academic Counseling & Demo')}
@@ -317,7 +270,7 @@ export default function ProgramsPage() {
               <span className="text-amber-400">Every Stage of Learning</span>
             </h1>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              From early childhood phonics in Genius Kid to JEE/NEET Exam Cracker, 1-on-1 Subject Tuition, future-ready AI &amp; Robotics, and professional CA / CMA Commerce tracks.
+              From early childhood phonics in Genius Kid to JEE/NEET Exam Cracker, 1-on-1 Subject Tuition, and future-ready AI &amp; Robotics tracks.
             </p>
           </div>
 
@@ -390,117 +343,6 @@ export default function ProgramsPage() {
           onEnquire={openEnquiry}
           accent="amber"
         />
-
-        {/* 5. Lakshya Commerce-Inspired Commerce Programs */}
-        <section
-          id="commerce"
-          className="py-20 bg-gradient-to-b from-slate-50 to-white dark:from-slate-900/50 dark:to-slate-950 scroll-mt-20"
-        >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-              <div className="max-w-2xl space-y-2">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-950/50 text-orange-700 dark:text-amber-300 border border-orange-200 dark:border-orange-800 text-xs font-bold uppercase tracking-wider">
-                  <Briefcase className="w-3.5 h-3.5 text-orange-500" />
-                  <span>Professional Accounting &amp; Finance</span>
-                </div>
-                <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-                  Commerce Programs (CA &amp; CMA)
-                </h2>
-                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Structured career-defining coaching for CA, CMA India, and CMA USA with level-wise pathways, live batch modes, and rank-holder mentorship.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {['CA Foundation–Final', 'CMA India', 'CMA USA'].map((pill) => (
-                  <span
-                    key={pill}
-                    className="px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-xs font-bold text-blue-800 dark:text-sky-300"
-                  >
-                    {pill}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-7">
-              {COMMERCE_TRACKS.map((track) => (
-                <div
-                  key={track.code}
-                  className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-sm hover:border-sky-500 transition-all flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="bg-gradient-to-r from-[#090D16] via-blue-950 to-blue-900 p-6 text-white">
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-[11px] font-extrabold">
-                          {track.body}
-                        </span>
-                        <span className="text-xs font-mono text-sky-300 font-bold">{track.code}</span>
-                      </div>
-                      <h3 className="text-xl font-extrabold">{track.title}</h3>
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {track.levels.map((lvl) => (
-                          <span
-                            key={lvl}
-                            className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-[11px] font-semibold text-sky-100"
-                          >
-                            {lvl}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="p-6 space-y-4">
-                      <div className="flex flex-wrap gap-2 text-[11px]">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">
-                          <Clock className="w-3 h-3 text-sky-600 dark:text-sky-400" />
-                          {track.duration}
-                        </span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">
-                          <Calendar className="w-3 h-3 text-orange-500" />
-                          {track.eligibility}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-wrap gap-1.5">
-                        {track.modes.map((m) => (
-                          <span
-                            key={m}
-                            className="px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-blue-950/60 text-blue-700 dark:text-sky-300 text-[10px] font-bold border border-sky-200 dark:border-blue-800"
-                          >
-                            {m}
-                          </span>
-                        ))}
-                      </div>
-
-                      <ul className="space-y-2 pt-2 border-t border-slate-200/70 dark:border-slate-800">
-                        {track.highlights.map((h) => (
-                          <li
-                            key={h}
-                            className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300"
-                          >
-                            <CheckCircle2 className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
-                            <span>{h}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-
-                  <div className="px-6 pb-6">
-                    <button
-                      type="button"
-                      onClick={() => openEnquiry(`Commerce — ${track.title}`)}
-                      className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
-                    >
-                      <span>Enquire / Book Free Demo</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
       </main>
 
       <FinalCtaAndFooter onOpenDemo={() => openEnquiry('1-on-1 Online Tuition')} />

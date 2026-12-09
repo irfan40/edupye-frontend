@@ -73,18 +73,26 @@ export default function ChooseJourney() {
 
   // If a valid type was provided via query parameter, use it; otherwise null
   // (Requirement: Do not select a privileged role automatically)
-  const queryType = searchParams.get('type') as UserRole | null;
+  const queryType = (searchParams.get('role') || searchParams.get('type')) as UserRole | null;
   const initialType: UserRole | null =
     queryType && JOURNEY_OPTIONS.some((o) => o.id === queryType) ? queryType : null;
 
   const [selectedType, setSelectedType] = useState<UserRole | null>(initialType);
 
-  const handleContinue = () => {
-    if (!selectedType) return;
-    localStorage.setItem('selectedUserType', selectedType);
-    navigate(`/signup/register?type=${selectedType}`, {
-      state: { userType: selectedType },
+  const handleContinue = (roleOverride?: UserRole) => {
+    const targetType = roleOverride || selectedType;
+    if (!targetType) return;
+    localStorage.setItem('selectedUserType', targetType);
+    navigate(`/signup/register?type=${targetType}`, {
+      state: { userType: targetType },
     });
+  };
+
+  const handleCardSelect = (roleId: UserRole) => {
+    setSelectedType(roleId);
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches) {
+      handleContinue(roleId);
+    }
   };
 
   return (
@@ -128,7 +136,7 @@ export default function ChooseJourney() {
                 <button
                   key={option.id}
                   type="button"
-                  onClick={() => setSelectedType(option.id)}
+                  onClick={() => handleCardSelect(option.id)}
                   className={`p-5 rounded-2xl border text-left transition-all duration-150 flex flex-col justify-between gap-3 relative cursor-pointer bg-white shadow-xs hover:shadow-md ${
                     isSelected
                       ? 'border-[#2563EB] ring-2 ring-[#93C5FD] bg-[#EFF6FF]'
@@ -162,19 +170,22 @@ export default function ChooseJourney() {
                     </div>
                   </div>
 
-                  <div className="space-y-1">
-                    <h2 className="text-base font-bold text-stone-900">{option.title}</h2>
-                    <p className="text-xs text-stone-500 leading-relaxed">
-                      {option.description}
-                    </p>
+                  <div className="flex items-end justify-between gap-3">
+                    <div className="space-y-1">
+                      <h2 className="text-base font-bold text-stone-900">{option.title}</h2>
+                      <p className="text-xs text-stone-500 leading-relaxed">
+                        {option.description}
+                      </p>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#2563EB] md:hidden shrink-0 mb-0.5" />
                   </div>
                 </button>
               );
             })}
           </div>
 
-          {/* Action Row */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-stone-200/60">
+          {/* Action Row (Hidden on mobile where card tap advances immediately; visible on md+) */}
+          <div className="hidden md:flex flex-row items-center justify-between gap-3 pt-4 border-t border-stone-200/60">
             <p className="text-xs text-stone-400 font-medium">
               {selectedType
                 ? `Selected: ${JOURNEY_OPTIONS.find((o) => o.id === selectedType)?.title}`
@@ -184,8 +195,8 @@ export default function ChooseJourney() {
             <button
               type="button"
               disabled={!selectedType}
-              onClick={handleContinue}
-              className={`w-full sm:w-auto px-8 py-3.5 rounded-2xl font-extrabold text-xs transition-all flex items-center justify-center gap-2 ${
+              onClick={() => handleContinue()}
+              className={`w-auto px-8 py-3.5 rounded-2xl font-extrabold text-xs transition-all flex items-center justify-center gap-2 ${
                 selectedType
                   ? 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-md shadow-blue-500/20 hover:scale-[1.01] active:scale-[0.99] cursor-pointer'
                   : 'bg-stone-200 text-stone-400 cursor-not-allowed'

@@ -215,7 +215,7 @@ export default function SignUp() {
                 if (session.role === 'tuition_provider') navigate('/tuition-provider/dashboard');
                 else if (session.role === 'teacher') navigate('/teacher');
                 else if (session.role === 'provider') navigate('/provider');
-                else if (session.role === 'researcher') navigate('/research');
+                else if (session.role === 'researcher') navigate('/research/dashboard');
                 else if (session.role === 'learner') navigate('/learner');
                 else if (session.role === 'company' || session.role === 'institution') navigate('/institution/portal/dashboard');
                 else navigate('/student/dashboard');

@@ -8,7 +8,12 @@ import {
   PostgraduateAcademicInfo,
   CompetitiveExamAcademicInfo,
 } from '../types/auth';
-import { API_BASE_URL } from './apiClient';
+import {
+  API_BASE_URL,
+  clearAllAuthStorage,
+  isJwtExpiredOrMalformed,
+  isPublicRoute,
+} from './apiClient';
 
 const STORAGE_KEY = 'user';
 const EMAIL_KEY = 'userEmail';
@@ -988,41 +993,54 @@ export const authService = {
   },
 
   logout: (): void => {
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(EMAIL_KEY);
-    localStorage.removeItem(GOAL_KEY);
-    localStorage.removeItem(ROLE_KEY);
-    localStorage.removeItem(LANG_KEY);
-    localStorage.removeItem(PROFILE_ID_KEY);
-    localStorage.removeItem('teacherProfileId');
-    localStorage.removeItem('teacherProfileData');
-    localStorage.removeItem('researcherProfileId');
-    localStorage.removeItem('researcherProfileData');
-    localStorage.removeItem(TOKEN_KEY);
+    clearAllAuthStorage();
   },
 
   getToken: (): string | null => {
-    return localStorage.getItem(TOKEN_KEY);
+    const token = localStorage.getItem(TOKEN_KEY) || localStorage.getItem('tuition_mode_token');
+    if (!token || isJwtExpiredOrMalformed(token)) {
+      return null;
+    }
+    return token;
+  },
+
+  verifySession: async (): Promise<boolean> => {
+    const token = localStorage.getItem(TOKEN_KEY) || localStorage.getItem('tuition_mode_token');
+    if (!token) return false;
+    if (isJwtExpiredOrMalformed(token)) {
+      clearAllAuthStorage();
+      if (typeof window !== 'undefined' && !isPublicRoute(window.location.pathname)) {
+        window.location.replace('/');
+      }
+      return false;
+    }
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/me`, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (res.status === 401 || res.status === 403) {
+        clearAllAuthStorage();
+        if (typeof window !== 'undefined' && !isPublicRoute(window.location.pathname)) {
+          window.location.replace('/');
+        }
+        return false;
+      }
+      return res.ok;
+    } catch {
+      return true;
+    }
   },
 
   getAuthHeaders: (): Record<string, string> => {
-    const token = localStorage.getItem(TOKEN_KEY);
+    const token = localStorage.getItem(TOKEN_KEY) || localStorage.getItem('tuition_mode_token');
     const profileId = localStorage.getItem(PROFILE_ID_KEY);
-    const userJson = localStorage.getItem(STORAGE_KEY);
-    let userId = '';
-    if (userJson) {
-      try {
-        const u = JSON.parse(userJson);
-        userId = u.id || u._id || '';
-      } catch {
-        // Continue
-      }
-    }
-    const effectiveToken = token || userId;
     const headers: Record<string, string> = {};
-    if (effectiveToken) {
-      headers['Authorization'] = `Bearer ${effectiveToken}`;
-      headers['x-user-id'] = effectiveToken;
+    if (token && !isJwtExpiredOrMalformed(token)) {
+      headers['Authorization'] = `Bearer ${token}`;
     }
     if (profileId) {
       headers['x-student-profile-id'] = profileId;

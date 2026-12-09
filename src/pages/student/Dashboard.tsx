@@ -436,8 +436,8 @@ export default function StudentDashboard() {
                 {summaryCards.currentStudyStreak.days > 0 && <span>🔥</span>}
               </div>
               <div className="text-[11px] font-semibold text-slate-600">
-                {summaryCards.currentStudyStreak.hasActivity ? (
-                  <span>Best record: {summaryCards.currentStudyStreak.bestStreakDays} consecutive days</span>
+                {summaryCards.currentStudyStreak.bestStreakDays > 0 ? (
+                  <span>Best record: {summaryCards.currentStudyStreak.bestStreakDays} active days</span>
                 ) : (
                   <span className="text-slate-500">Start your streak today!</span>
                 )}
@@ -447,7 +447,11 @@ export default function StudentDashboard() {
             <div className="mt-4 pt-3 border-t border-[#f9d7c8]/60 flex items-center justify-between text-[10px] text-slate-500">
               <span>Daily commitment</span>
               <span className="font-bold text-[#ea580c]">
-                {summaryCards.currentStudyStreak.days > 0 ? 'Active' : '0 days active'}
+                {summaryCards.currentStudyStreak.days > 0
+                  ? 'Active'
+                  : summaryCards.currentStudyStreak.bestStreakDays > 0
+                  ? `${summaryCards.currentStudyStreak.bestStreakDays}d total`
+                  : '0 days active'}
               </span>
             </div>
           </div>
@@ -511,6 +515,11 @@ export default function StudentDashboard() {
                       onMouseLeave={() => setHoveredDay(null)}
                       className="flex flex-col items-center h-full justify-end cursor-pointer group"
                     >
+                      {day.totalMinutes > 0 && (
+                        <span className="text-[10px] font-bold text-slate-500 mb-1">
+                          {day.totalMinutes}m
+                        </span>
+                      )}
                       <div className="w-full max-w-[42px] flex flex-col justify-end rounded-t-xl overflow-hidden transition-all duration-200 group-hover:brightness-95 bg-slate-100" style={{ height: `${Math.max(8, heightPercent)}%` }}>
                         {day.totalMinutes > 0 ? (
                           <>

@@ -1,25 +1,43 @@
 import React from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { authService } from '../../services/authService';
+import { clearAllAuthStorage, isJwtExpiredOrMalformed } from '../../services/apiClient';
 import { UserRole } from '../../types/auth';
-import { AccessDenied } from './AccessDenied';
 
 interface ProtectedRouteProps {
   allowedRoles?: UserRole[];
   children?: React.ReactNode;
 }
 
+function getDashboardHomeForRole(role: string): string {
+  switch (role) {
+    case 'teacher':
+      return '/teacher/dashboard';
+    case 'tuition_provider':
+      return '/tuition-mode';
+    case 'provider':
+      return '/provider/dashboard';
+    case 'researcher':
+      return '/research/dashboard';
+    case 'institution':
+    case 'company':
+      return '/institution/portal/dashboard';
+    case 'learner':
+    case 'student':
+    case 'personal':
+    default:
+      return '/student/dashboard';
+  }
+}
+
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles, children }) => {
   const location = useLocation();
   const currentUser = authService.getCurrentUser();
-  const token = authService.getToken();
+  const rawToken =
+    (typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null) ||
+    (typeof localStorage !== 'undefined' ? localStorage.getItem('tuition_mode_token') : null);
 
-  // Embedded LMS check (via query param ?embeddedLms=1 or in an iframe)
-  const isEmbedded =
-    (typeof window !== 'undefined' && window.self !== window.top) ||
-    new URLSearchParams(location.search).get('embeddedLms') === '1';
-
-  // Check for active Tuition Mode session (code login or token)
+  // Check for active Tuition Mode session
   let tuitionUser: any = null;
   let tuitionToken: string | null = null;
   if (typeof localStorage !== 'undefined') {
@@ -28,39 +46,40 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles, ch
     if (tuitionSessionRaw) {
       try {
         tuitionUser = JSON.parse(tuitionSessionRaw).user || null;
-      } catch {}
+      } catch {
+        tuitionUser = null;
+      }
     }
   }
 
-  // When embedded in live classroom iframe, allow access to all LMS pages for both full LMS users and Tuition Mode users
-  if (isEmbedded) {
-    return children ? <>{children}</> : <Outlet />;
-  }
-
   const effectiveUser = currentUser || tuitionUser;
-  const effectiveToken = token || tuitionToken;
+  const effectiveToken = rawToken || tuitionToken;
 
-  // If there is no authenticated session or token, enforce clean redirect to landing page
-  if (!effectiveUser || !effectiveToken) {
+  // Reject missing, malformed, or expired JWTs immediately before rendering any dashboard shell
+  if (!effectiveUser || !effectiveToken || isJwtExpiredOrMalformed(effectiveToken)) {
+    clearAllAuthStorage();
     return <Navigate to="/" replace />;
   }
 
   // Role-based authorization enforcement
   if (allowedRoles && allowedRoles.length > 0 && effectiveUser) {
-    const userRole = (effectiveUser.role || (effectiveUser.studentCode ? 'student' : effectiveUser.teacherCode ? 'teacher' : 'student')).toLowerCase() as UserRole;
-    
-    // Normalize role synonyms: company & institution both have institutional workspace access
+    const userRole = (
+      effectiveUser.role ||
+      (effectiveUser.studentCode ? 'student' : effectiveUser.teacherCode ? 'teacher' : 'student')
+    ).toLowerCase() as UserRole;
+
     const isAuthorized = allowedRoles.some((allowed) => {
       if (allowed === userRole) return true;
       if (allowed === 'institution' && userRole === 'company') return true;
       if (allowed === 'company' && userRole === 'institution') return true;
-      if (allowed === 'student' && userRole === 'learner') return true;
-      if (allowed === 'learner' && userRole === 'student') return true;
+      if (allowed === 'student' && (userRole === 'learner' || userRole === 'personal')) return true;
+      if (allowed === 'learner' && (userRole === 'student' || userRole === 'personal')) return true;
       return false;
     });
 
+    // Cross-role access attempt: immediately redirect to caller's own role home dashboard
     if (!isAuthorized) {
-      return <AccessDenied requiredRoles={allowedRoles} currentRole={userRole} />;
+      return <Navigate to={getDashboardHomeForRole(userRole)} replace />;
     }
 
     // Block Standard/Institution Teachers from Tuition Mode routes
@@ -71,10 +90,10 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles, ch
         (Array.isArray((effectiveUser as any).roles) && (effectiveUser as any).roles.includes('teacher'));
       const isTuitionAuthorized = Boolean(
         (effectiveUser as any).isTuitionTeacher ||
-        (effectiveUser as any).teachingGoal === 'tuition' ||
-        effectiveUser.teacherCode ||
-        effectiveUser.role === 'tuition_provider' ||
-        effectiveUser.activeRole === 'tuition_provider'
+          (effectiveUser as any).teachingGoal === 'tuition' ||
+          effectiveUser.teacherCode ||
+          effectiveUser.role === 'tuition_provider' ||
+          effectiveUser.activeRole === 'tuition_provider'
       );
       if (isTeacherRole && !isTuitionAuthorized) {
         return <Navigate to="/teacher/classes" replace />;

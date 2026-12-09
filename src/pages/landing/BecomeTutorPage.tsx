@@ -1,27 +1,22 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   GraduationCap,
   Sparkles,
   CheckCircle2,
   Clock,
   Video,
-  ShieldCheck,
   DollarSign,
-  Users,
   Award,
   ArrowRight,
   Phone,
-  Mail,
-  Lock,
   BookOpen,
-  Calendar,
   AlertCircle,
-  HelpCircle,
 } from 'lucide-react';
 import { tuitionService } from '../../services/tuitionService';
-import { EdupyeLogo } from '../../components/common/EdupyeLogo';
-import { ThemeToggle } from '../../context/ThemeContext';
+import { LandingNavbar } from './LandingNavbar';
+import { FinalCtaAndFooter } from './FinalCtaAndFooter';
+import { DemoModal } from './DemoModal';
 
 const POPULAR_SUBJECTS = [
   'Mathematics',
@@ -53,9 +48,25 @@ const COUNTRY_CODES = [
   { code: '+61', country: 'Australia' },
 ];
 
-export default function BecomeTutorPage() {
-  const navigate = useNavigate();
+const ONBOARDING_STEPS = [
+  {
+    num: '1',
+    title: 'Submit Application',
+    desc: 'Share your subjects, qualifications & contact details in 2 minutes.',
+  },
+  {
+    num: '2',
+    title: 'Complete Profile & Demo Check',
+    desc: 'Our academic panel reviews your demo & schedules a short walkthrough.',
+  },
+  {
+    num: '3',
+    title: 'Get Verified TCH Code & Start Teaching',
+    desc: 'Receive your permanent TCH-XXXXXX badge and launch 1-on-1 batches.',
+  },
+];
 
+export default function BecomeTutorPage() {
   // Form State
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -71,6 +82,7 @@ export default function BecomeTutorPage() {
   const [demoLink, setDemoLink] = useState('');
 
   // UI State
+  const [isDemoOpen, setIsDemoOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submissionSuccess, setSubmissionSuccess] = useState<boolean>(false);
@@ -167,86 +179,62 @@ export default function BecomeTutorPage() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans selection:bg-amber-500 selection:text-black transition-colors">
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-50 backdrop-blur-md bg-white/95 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800/80 shadow-2xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-2xs transition-transform group-hover:scale-105">
-              <EdupyeLogo className="h-6 sm:h-7" />
-            </div>
-            <span className="hidden sm:inline-block px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 dark:bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-300 dark:border-amber-500/20 rounded-full">
-              Tuition Network
-            </span>
-          </Link>
+  const inputClass =
+    'w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-colors';
 
-          <div className="flex items-center gap-3">
-            <Link
-              to="/tuition-mode"
-              className="px-3.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
-            >
-              Tuition Code Login
-            </Link>
-            <ThemeToggle />
-            <Link
-              to="/login"
-              className="px-4 py-2 text-xs font-bold text-slate-900 bg-amber-400 hover:bg-amber-300 rounded-xl transition-all shadow-2xs"
-            >
-              Sign In
-            </Link>
-          </div>
-        </div>
-      </header>
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-sky-50 via-white to-slate-50 dark:from-[#090D16] dark:via-[#0F172A] dark:to-[#090D16] text-slate-900 dark:text-slate-100 flex flex-col font-sans selection:bg-blue-600 selection:text-white transition-colors">
+      {/* Shared Public Header & Theme Toggle */}
+      <LandingNavbar onOpenDemo={() => setIsDemoOpen(true)} />
 
       {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         {submissionSuccess && submittedData ? (
           /* ==========================================
              POST-SUBMISSION CONFIRMATION SCREEN
              ========================================== */
-          <div className="max-w-2xl mx-auto animate-in fade-in zoom-in-95 duration-300">
-            <div className="p-8 sm:p-10 rounded-3xl bg-slate-900/90 border border-emerald-500/30 shadow-2xl shadow-emerald-500/10 text-center">
-              <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-6">
+          <div className="max-w-2xl mx-auto">
+            <div className="p-8 sm:p-10 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl text-center">
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-6">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
 
-              <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span className="px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
                 Application Received
               </span>
 
-              <h1 className="mt-4 text-2xl sm:text-3xl font-extrabold text-white">
+              <h1 className="mt-4 text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
                 Welcome to EduPye, {submittedData.name}!
               </h1>
-              <p className="mt-2 text-sm text-slate-300 max-w-lg mx-auto">
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 max-w-lg mx-auto">
                 Your tuition tutor profile has been recorded in our centralized registry. Our academic panel is reviewing your qualifications.
               </p>
 
               {/* Applicant Card */}
-              <div className="mt-8 p-6 rounded-2xl bg-slate-950/80 border border-slate-800 text-left space-y-3">
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <div className="mt-8 p-6 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-left space-y-3">
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Applicant Dossier
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
-                    <span className="text-slate-400">Full Name:</span>
-                    <div className="font-semibold text-white mt-0.5">{submittedData.name}</div>
+                    <span className="text-slate-500 dark:text-slate-400">Full Name:</span>
+                    <div className="font-semibold text-slate-900 dark:text-white mt-0.5">{submittedData.name}</div>
                   </div>
                   <div>
-                    <span className="text-slate-400">Email:</span>
-                    <div className="font-semibold text-white mt-0.5">{submittedData.email}</div>
+                    <span className="text-slate-500 dark:text-slate-400">Email:</span>
+                    <div className="font-semibold text-slate-900 dark:text-white mt-0.5">{submittedData.email}</div>
                   </div>
                   <div>
-                    <span className="text-slate-400">Phone for Interview:</span>
-                    <div className="font-semibold text-emerald-400 mt-0.5 flex items-center gap-1.5">
+                    <span className="text-slate-500 dark:text-slate-400">Phone for Interview:</span>
+                    <div className="font-semibold text-blue-600 dark:text-sky-400 mt-0.5 flex items-center gap-1.5">
                       <Phone className="w-3.5 h-3.5" />
                       {submittedData.phone}
                     </div>
                   </div>
                   <div>
-                    <span className="text-slate-400">Interview Status:</span>
+                    <span className="text-slate-500 dark:text-slate-400">Interview Status:</span>
                     <div className="mt-0.5">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20">
                         <Clock className="w-3 h-3" />
                         Under Review / Interview Pending
                       </span>
@@ -257,41 +245,41 @@ export default function BecomeTutorPage() {
 
               {/* Next Steps Roadmap */}
               <div className="mt-8 text-left space-y-4">
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                   What Happens Next?
                 </h3>
                 <div className="space-y-3">
-                  <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-800/40 border border-slate-800">
-                    <div className="w-6 h-6 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                  <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
+                    <div className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
                       1
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-white">Academic Screening (24h)</div>
-                      <div className="text-xs text-slate-400 mt-0.5">
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">Academic Screening (24h)</div>
+                      <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                         Our subject coordinators review your subjects, demo link, and past teaching track record.
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-800/40 border border-slate-800">
-                    <div className="w-6 h-6 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                  <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
+                    <div className="w-6 h-6 rounded-full bg-violet-100 dark:bg-purple-500/20 text-violet-700 dark:text-purple-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
                       2
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-white">Interactive Video Interview</div>
-                      <div className="text-xs text-slate-400 mt-0.5">
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">Interactive Video Interview</div>
+                      <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                         You will receive an interview slot via WhatsApp/Phone and email for a 15-minute live platform walkthrough.
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-800/40 border border-slate-800">
-                    <div className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                  <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
+                    <div className="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
                       3
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-white">Permanent TCH-XXXXXX Code &amp; Program Launch</div>
-                      <div className="text-xs text-slate-400 mt-0.5">
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">Permanent TCH-XXXXXX Code &amp; Program Launch</div>
+                      <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                         Upon interview verification, your permanent Teacher Code will be activated to access live classrooms and start teaching batches.
                       </div>
                     </div>
@@ -303,13 +291,13 @@ export default function BecomeTutorPage() {
               <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
                   to="/"
-                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition-colors"
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-800 dark:text-white transition-colors"
                 >
                   Return to Home
                 </Link>
                 <Link
                   to="/login"
-                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950 transition-colors shadow-lg shadow-emerald-500/10"
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white transition-colors shadow-sm"
                 >
                   Sign In to Your Teacher Account
                 </Link>
@@ -320,26 +308,26 @@ export default function BecomeTutorPage() {
           /* ==========================================
              RECRUITMENT HERO + APPLICATION FORM
              ========================================== */
-          <div className="space-y-16">
+          <div className="space-y-14">
             {/* Hero Header */}
-            <div className="text-center max-w-3xl mx-auto space-y-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                Join the EduPye Tuition Faculty
+            <div className="text-center max-w-3xl mx-auto space-y-5">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-sky-300 border border-blue-200 dark:border-blue-800">
+                <Sparkles className="w-3.5 h-3.5 text-orange-500" />
+                <span>Join the EduPye Tuition Faculty</span>
               </div>
-              <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+              <h1 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
                 Be Our Tutor. <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-amber-200">
+                <span className="bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent">
                   Teach Smart, Earn Transparently.
                 </span>
               </h1>
-              <p className="text-base sm:text-lg text-slate-300">
+              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
                 Deliver interactive 1:1 and small-group live sessions using our built-in WebRTC SmartBoard classroom, automatic attendance tracking, and guaranteed bi-weekly payouts.
               </p>
-              <div className="pt-2">
+              <div className="pt-1">
                 <a
                   href="#application-form"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-sm transition-all shadow-lg shadow-amber-500/20"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-extrabold text-sm transition-all shadow-md shadow-orange-500/20"
                 >
                   <span>Apply Now as a Tutor</span>
                   <ArrowRight className="w-4 h-4" />
@@ -347,66 +335,96 @@ export default function BecomeTutorPage() {
               </div>
             </div>
 
-            {/* Why Teach Perks Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-amber-500/30 transition-all">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center mb-3">
+            {/* Clean, Modern 4-Card Benefit Row */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all rounded-2xl p-6">
+                <div className="w-11 h-11 rounded-xl bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4">
                   <DollarSign className="w-5 h-5" />
                 </div>
-                <h3 className="text-sm font-bold text-white mb-1">Guaranteed Payouts</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Direct per-session earnings with zero hidden commissions and transparent admin-approved disbursements.
+                <h3 className="text-base font-extrabold text-slate-900 dark:text-white mb-1.5">
+                  Guaranteed Payouts
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Direct per-session earnings with zero hidden commissions and transparent disbursements.
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-blue-500/30 transition-all">
-                <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center mb-3">
+              <div className="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all rounded-2xl p-6">
+                <div className="w-11 h-11 rounded-xl bg-sky-100 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-4">
                   <Video className="w-5 h-5" />
                 </div>
-                <h3 className="text-sm font-bold text-white mb-1">Dual-Dock SmartBoard</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Interactive pens, PDF annotator, live audio/video WebRTC, and in-meeting assessments built right into your browser.
+                <h3 className="text-base font-extrabold text-slate-900 dark:text-white mb-1.5">
+                  Dual-Dock SmartBoard
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Interactive pens, PDF annotator, HD WebRTC audio/video, and live quizzes built into your browser.
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-emerald-500/30 transition-all">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-3">
+              <div className="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all rounded-2xl p-6">
+                <div className="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
                   <Award className="w-5 h-5" />
                 </div>
-                <h3 className="text-sm font-bold text-white mb-1">Permanent TCH Code</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <h3 className="text-base font-extrabold text-slate-900 dark:text-white mb-1.5">
+                  Permanent TCH Code
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                   Receive a permanent verified teacher code (TCH-XXXXXX) recognized across all enrolled student programs.
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-purple-500/30 transition-all">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center mb-3">
+              <div className="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all rounded-2xl p-6">
+                <div className="w-11 h-11 rounded-xl bg-violet-100 dark:bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center mb-4">
                   <Clock className="w-5 h-5" />
                 </div>
-                <h3 className="text-sm font-bold text-white mb-1">Flexible Scheduling</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <h3 className="text-base font-extrabold text-slate-900 dark:text-white mb-1.5">
+                  Flexible Scheduling
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                   Choose morning, evening, or weekend batches that fit your personal teaching timetable.
                 </p>
               </div>
             </div>
 
-            {/* Application Form Section */}
-            <div id="application-form" className="max-w-3xl mx-auto pt-6">
-              <div className="p-8 sm:p-10 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl -z-10" />
+            {/* 3-Step Onboarding Strip */}
+            <div className="max-w-4xl mx-auto">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {ONBOARDING_STEPS.map((step) => (
+                  <div
+                    key={step.num}
+                    className="flex items-start gap-3.5 p-4 rounded-2xl bg-sky-50/80 dark:bg-slate-900/70 border border-sky-200/80 dark:border-slate-800"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-blue-600 text-white font-black text-xs flex items-center justify-center shrink-0">
+                      {step.num}
+                    </div>
+                    <div>
+                      <div className="text-xs font-extrabold text-slate-900 dark:text-white">
+                        {step.title}
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
+                        {step.desc}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
 
+            {/* Clean, Welcoming Tutor Application & Registration Form */}
+            <div id="application-form" className="max-w-3xl mx-auto scroll-mt-24">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl rounded-3xl p-8 md:p-10 relative overflow-hidden">
                 <div className="mb-8">
-                  <h2 className="text-2xl font-black text-white">
+                  <h2 className="text-2xl font-black text-slate-900 dark:text-white">
                     Tutor Application &amp; Registration
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-400 mt-1">
-                    Please provide your contact information and academic background. After submitting, our academic operations team will reach out for an interview.
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+                    Provide your contact information and academic background. Our academic operations team will reach out for a quick walkthrough.
                   </p>
                 </div>
 
                 {errorMessage && (
-                  <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-start gap-2.5">
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
+                  <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs flex items-start gap-2.5">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-500 dark:text-red-400" />
                     <span>{errorMessage}</span>
                   </div>
                 )}
@@ -414,14 +432,14 @@ export default function BecomeTutorPage() {
                 <form onSubmit={handleSubmit} className="space-y-6">
                   {/* Step 1: Personal Details */}
                   <div className="space-y-4">
-                    <div className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                    <div className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400 flex items-center gap-1.5">
                       <GraduationCap className="w-4 h-4" />
                       <span>Step 1: Contact &amp; Identity</span>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
                           Full Name (as per ID) *
                         </label>
                         <input
@@ -430,12 +448,12 @@ export default function BecomeTutorPage() {
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
                           placeholder="e.g. Dr. Rajesh Sharma"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
+                          className={inputClass}
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
                           Email Address *
                         </label>
                         <input
@@ -444,21 +462,21 @@ export default function BecomeTutorPage() {
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="rajesh.sharma@example.com"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
+                          className={inputClass}
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                          Active Phone Number (for WhatsApp &amp; Call) *
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                          Active Phone Number (WhatsApp &amp; Call) *
                         </label>
                         <div className="grid grid-cols-3 gap-2">
                           <select
                             value={countryCode}
                             onChange={(e) => setCountryCode(e.target.value)}
-                            className="col-span-1 px-2.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-amber-400"
+                            className="col-span-1 px-2.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-600"
                           >
                             {COUNTRY_CODES.map((c) => (
                               <option key={c.code} value={c.code}>
@@ -472,13 +490,13 @@ export default function BecomeTutorPage() {
                             value={phoneNumber}
                             onChange={(e) => setPhoneNumber(e.target.value)}
                             placeholder="98765 43210"
-                            className="col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
+                            className="col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
                           Create Account Password *
                         </label>
                         <input
@@ -488,41 +506,41 @@ export default function BecomeTutorPage() {
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="Minimum 6 characters"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
+                          className={inputClass}
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* Step 2: Academic Background */}
-                  <div className="space-y-4 pt-4 border-t border-slate-800">
-                    <div className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                  <div className="space-y-4 pt-5 border-t border-slate-200 dark:border-slate-800">
+                    <div className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400 flex items-center gap-1.5">
                       <BookOpen className="w-4 h-4" />
                       <span>Step 2: Teaching Expertise &amp; Subjects</span>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
                           Highest Qualification / Degree
                         </label>
                         <input
                           type="text"
                           value={qualification}
                           onChange={(e) => setQualification(e.target.value)}
-                          placeholder="e.g. M.Sc Mathematics, B.Tech IIT Bombay"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                          placeholder="e.g. M.Sc Mathematics, B.Tech"
+                          className={inputClass}
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
                           Teaching Experience (Years)
                         </label>
                         <select
                           value={experienceYears}
                           onChange={(e) => setExperienceYears(e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-amber-400"
+                          className={inputClass}
                         >
                           <option value="1">1 year or less</option>
                           <option value="2">2 - 3 years</option>
@@ -535,7 +553,7 @@ export default function BecomeTutorPage() {
 
                     {/* Subjects Multi-select */}
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-2">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-2">
                         Select Subjects You Teach *
                       </label>
                       <div className="flex flex-wrap gap-2 mb-3">
@@ -546,10 +564,10 @@ export default function BecomeTutorPage() {
                               key={sub}
                               type="button"
                               onClick={() => toggleSubject(sub)}
-                              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                                 isSelected
-                                  ? 'bg-amber-400 text-slate-950 shadow-sm'
-                                  : 'bg-slate-800/80 hover:bg-slate-800 text-slate-300'
+                                  ? 'bg-blue-600 text-white shadow-xs'
+                                  : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
                               }`}
                             >
                               {isSelected ? `✓ ${sub}` : `+ ${sub}`}
@@ -565,12 +583,12 @@ export default function BecomeTutorPage() {
                           onChange={(e) => setCustomSubject(e.target.value)}
                           onKeyDown={handleAddCustomSubject}
                           placeholder="Add another subject (e.g. Vedic Math, French, Coding)..."
-                          className="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                          className="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blue-600"
                         />
                         <button
                           type="button"
                           onClick={handleAddCustomSubject}
-                          className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition-colors"
+                          className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-900 dark:text-white transition-colors cursor-pointer"
                         >
                           Add
                         </button>
@@ -579,7 +597,7 @@ export default function BecomeTutorPage() {
 
                     {/* Target Grades */}
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-2">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-2">
                         Preferred Student Grade Levels
                       </label>
                       <div className="flex flex-wrap gap-2">
@@ -590,10 +608,10 @@ export default function BecomeTutorPage() {
                               key={grade}
                               type="button"
                               onClick={() => toggleGrade(grade)}
-                              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                                 isSelected
-                                  ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                                  : 'bg-slate-800/80 hover:bg-slate-800 text-slate-300'
+                                  ? 'bg-amber-400 text-slate-950 shadow-xs'
+                                  : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
                               }`}
                             >
                               {isSelected ? `✓ ${grade}` : `+ ${grade}`}
@@ -605,14 +623,14 @@ export default function BecomeTutorPage() {
                   </div>
 
                   {/* Step 3: Bio & Demo Link */}
-                  <div className="space-y-4 pt-4 border-t border-slate-800">
-                    <div className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                  <div className="space-y-4 pt-5 border-t border-slate-200 dark:border-slate-800">
+                    <div className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400 flex items-center gap-1.5">
                       <Video className="w-4 h-4" />
                       <span>Step 3: Bio &amp; Showcase</span>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
                         Short Bio / Teaching Style
                       </label>
                       <textarea
@@ -620,12 +638,12 @@ export default function BecomeTutorPage() {
                         value={bio}
                         onChange={(e) => setBio(e.target.value)}
                         placeholder="Tell students and our admissions panel about your pedagogical approach, key achievements, or student test scores..."
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-vertical"
+                        className={`${inputClass} resize-y`}
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
                         Sample Demo Class Link (Optional)
                       </label>
                       <input
@@ -633,20 +651,20 @@ export default function BecomeTutorPage() {
                         value={demoLink}
                         onChange={(e) => setDemoLink(e.target.value)}
                         placeholder="https://youtube.com/... or Google Drive / Loom link"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                        className={inputClass}
                       />
-                      <span className="text-[11px] text-slate-500 mt-1 block">
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 block">
                         Applicants with a sample video are prioritized for immediate interview scheduling.
                       </span>
                     </div>
                   </div>
 
                   {/* Submit Button */}
-                  <div className="pt-4 border-t border-slate-800">
+                  <div className="pt-5 border-t border-slate-200 dark:border-slate-800">
                     <button
                       type="submit"
                       disabled={isLoading}
-                      className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm tracking-wide transition-all shadow-xl shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                      className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black text-sm tracking-wide transition-all shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                     >
                       {isLoading ? (
                         <>
@@ -660,7 +678,7 @@ export default function BecomeTutorPage() {
                         </>
                       )}
                     </button>
-                    <p className="text-[11px] text-slate-500 text-center mt-3">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center mt-3">
                       By submitting, you agree to the EduPye Tutor Code of Conduct. Your personal contact details are securely stored and used only for interview coordination.
                     </p>
                   </div>
@@ -671,12 +689,14 @@ export default function BecomeTutorPage() {
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-900 bg-slate-950/80 py-8 text-center text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto px-4">
-          <p>© {new Date().getFullYear()} EduPye Technologies. All rights reserved. Centralized Tuition Platform.</p>
-        </div>
-      </footer>
+      {/* Shared EduPye Footer */}
+      <FinalCtaAndFooter onOpenDemo={() => setIsDemoOpen(true)} />
+
+      <DemoModal
+        isOpen={isDemoOpen}
+        onClose={() => setIsDemoOpen(false)}
+        defaultProgram="Tutor Onboarding & Demo Inquiry"
+      />
     </div>
   );
 }

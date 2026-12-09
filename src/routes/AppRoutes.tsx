@@ -6,6 +6,8 @@ import { Loader } from '../components/ui/Loader';
 const LandingPage = lazy(() => import('../pages/landing/LandingPage'));
 const BecomeTutorPage = lazy(() => import('../pages/landing/BecomeTutorPage'));
 const ProgramsPage = lazy(() => import('../pages/public/ProgramsPage'));
+const PlatformShowcasePage = lazy(() => import('../pages/public/PlatformShowcasePage'));
+const EduPyeShopPage = lazy(() => import('../pages/public/EduPyeShopPage'));
 
 // Auth Pages
 const ChooseJourney = lazy(() => import('../pages/auth/ChooseJourney'));
@@ -155,6 +157,10 @@ export default function AppRoutes() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/landing" element={<LandingPage />} />
         <Route path="/programs" element={<ProgramsPage />} />
+        <Route path="/lms" element={<PlatformShowcasePage variant="lms" />} />
+        <Route path="/institutions" element={<PlatformShowcasePage variant="institutions" />} />
+        <Route path="/research" element={<PlatformShowcasePage variant="research" />} />
+        <Route path="/shop" element={<EduPyeShopPage />} />
         <Route path="/become-a-tutor" element={<BecomeTutorPage />} />
 
         {/* Public Informational, Help & Legal Pages */}
@@ -319,7 +325,7 @@ export default function AppRoutes() {
           }
         />
 
-        {/* Research Portal (Protected) */}
+        {/* Research Portal (Protected sub-routes; exact /research is the public showcase) */}
         <Route
           path="/research"
           element={
@@ -328,7 +334,6 @@ export default function AppRoutes() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<ResearchDashboard />} />
           <Route path="dashboard" element={<ResearchDashboard />} />
           <Route path="discover" element={<Discover />} />
           <Route path="search" element={<Discover />} />
@@ -464,9 +469,23 @@ export default function AppRoutes() {
           <Route path="courses" element={<LearnerDashboard />} />
         </Route>
 
-        {/* Shared Teaching & Learning Workspace (Embedded for School and College ERPs) */}
-        <Route path="/embed/workspace" element={<EmbeddedWorkspace />} />
-        <Route path="/workspace/embed" element={<EmbeddedWorkspace />} />
+        {/* Shared Teaching & Learning Workspace (Protected) */}
+        <Route
+          path="/embed/workspace"
+          element={
+            <ProtectedRoute allowedRoles={['student', 'learner', 'personal', 'teacher', 'tuition_provider', 'provider', 'institution', 'company']}>
+              <EmbeddedWorkspace />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/workspace/embed"
+          element={
+            <ProtectedRoute allowedRoles={['student', 'learner', 'personal', 'teacher', 'tuition_provider', 'provider', 'institution', 'company']}>
+              <EmbeddedWorkspace />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />

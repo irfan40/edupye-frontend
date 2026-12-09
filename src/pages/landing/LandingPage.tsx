@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { LandingNavbar } from './LandingNavbar';
 import { HeroSection } from './HeroSection';
 import { ProgramsOverviewSection } from './ProgramsOverviewSection';
@@ -63,6 +64,7 @@ const CATEGORIZED_FAQS: CategorizedFaq[] = [
 ];
 
 export default function LandingPage() {
+  const location = useLocation();
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
   const [demoProgram, setDemoProgram] = useState<string | undefined>(undefined);
   const [siteContent, setSiteContent] = useState<SiteContentData>(DEFAULT_SITE_CONTENT);
@@ -81,6 +83,15 @@ export default function LandingPage() {
       // Defaults already loaded in initial state
     });
   }, []);
+
+  useEffect(() => {
+    if (location.hash) {
+      const targetId = location.hash.slice(1);
+      setTimeout(() => {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+    }
+  }, [location.hash]);
 
   const openDemoWithProgram = (programLabel?: string) => {
     setDemoProgram(programLabel);
@@ -106,6 +117,12 @@ export default function LandingPage() {
           {announcementLinkUrl && (
             <a
               href={announcementLinkUrl}
+              onClick={(e) => {
+                if (announcementLinkUrl.startsWith('/tuition-mode') || announcementLinkUrl.startsWith('/tuition')) {
+                  e.preventDefault();
+                  window.dispatchEvent(new CustomEvent('edupye:open-tuition-access'));
+                }
+              }}
               className="underline font-bold text-amber-300 hover:text-amber-200 transition-colors ml-1"
             >
               {announcementLinkText} &rarr;
