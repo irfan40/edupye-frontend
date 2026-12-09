@@ -4,6 +4,7 @@ import { Mail, Phone, X, MessageCircle } from 'lucide-react';
 import { EdupyeLogo } from '../../components/common/EdupyeLogo';
 import { FloatingWhatsAppButton } from '../../components/common/FloatingWhatsAppButton';
 import { publicLinksConfig } from '../../config/publicLinks';
+import { useSiteContent } from '../../context/SiteContentContext';
 import footerLandscapeImg from '../../assets/footer-landscape.jpg';
 import type { LandingPageContentData } from '../../services/contentService';
 
@@ -93,12 +94,19 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
 }) => {
   const navigate = useNavigate();
   const [infoModal, setInfoModal] = useState<FooterInfoModalData | null>(null);
+  const globalCms = useSiteContent('global_settings', {
+    supportEmail: '',
+    primaryPhone: '',
+    whatsappNumber: '',
+    footerTagline: '',
+  });
 
   const tagline =
+    globalCms.footerTagline ||
     footerContact?.tagline ||
     'Personalized 1-on-1 & small-batch online tuition powered by Dual SmartBoard classrooms, AI LMS, and 365-day recordings.';
-  const supportEmail = footerContact?.supportEmail || publicLinksConfig.supportEmail;
-  const supportPhone = footerContact?.supportPhone || publicLinksConfig.phoneNumbers[0];
+  const supportEmail = globalCms.supportEmail || footerContact?.supportEmail || publicLinksConfig.supportEmail;
+  const supportPhone = globalCms.primaryPhone || footerContact?.supportPhone || publicLinksConfig.phoneNumbers[0];
   const copyrightText =
     footerContact?.copyrightText ||
     `© ${new Date().getFullYear()} EduPye Inc. All rights reserved.`;
@@ -177,7 +185,7 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
     },
   ];
 
-  const whatsappUrl = `https://wa.me/${publicLinksConfig.whatsappNumber}`;
+  const whatsappUrl = `https://wa.me/${globalCms.whatsappNumber || publicLinksConfig.whatsappNumber}`;
 
   return (
     <footer className="relative z-10 overflow-hidden text-white">

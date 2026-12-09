@@ -24,6 +24,7 @@ import {
 import { LandingNavbar } from '../landing/LandingNavbar';
 import { FinalCtaAndFooter } from '../landing/FinalCtaAndFooter';
 import { DemoModal } from '../landing/DemoModal';
+import { useSiteContent, resolveCmsAssetUrl } from '../../context/SiteContentContext';
 
 export type ShowcaseVariant = 'lms' | 'institutions' | 'research';
 
@@ -392,7 +393,22 @@ const SHOWCASE_CONFIGS: Record<ShowcaseVariant, ShowcaseConfig> = {
 };
 
 export const PlatformShowcasePage: React.FC<{ variant: ShowcaseVariant }> = ({ variant }) => {
-  const config = SHOWCASE_CONFIGS[variant];
+  const baseConfig = SHOWCASE_CONFIGS[variant];
+  const cmsOverride = useSiteContent(`showcase_${variant}`, {
+    badge: baseConfig.badge,
+    title: baseConfig.title,
+    highlight: baseConfig.highlight,
+    subtitle: baseConfig.subtitle,
+    screenshotPath: baseConfig.screenshotPath,
+  });
+  const config = {
+    ...baseConfig,
+    badge: cmsOverride.badge || baseConfig.badge,
+    title: cmsOverride.title || baseConfig.title,
+    highlight: cmsOverride.highlight || baseConfig.highlight,
+    subtitle: cmsOverride.subtitle || baseConfig.subtitle,
+    screenshotPath: resolveCmsAssetUrl(cmsOverride.screenshotPath) || baseConfig.screenshotPath,
+  };
   const [demoModalOpen, setDemoModalOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);

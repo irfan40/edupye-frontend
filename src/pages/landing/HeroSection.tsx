@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, GraduationCap, Star, Sparkles } from 'lucide-react';
 import type { HeroContent, LandingPageContentData } from '../../services/contentService';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 interface HeroSectionProps {
   onOpenDemo: () => void;
@@ -11,19 +12,32 @@ interface HeroSectionProps {
 export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo, content }) => {
   const navigate = useNavigate();
   const [imgError, setImgError] = useState(false);
+  const cmsHero = useSiteContent('landing_hero', {
+    badge: '',
+    headlinePrefix: '',
+    headlineHighlight: '',
+    subtitle: '',
+    primaryCtaText: '',
+    secondaryCtaText: '',
+    heroImage: '',
+  });
 
   const tagBadge =
+    cmsHero.badge ||
     (content as any)?.badgeText ||
     (content as any)?.tagBadge ||
     'Personalized 1-on-1 Online Tuition';
   const title = (content as any)?.title;
   const headlineLine1 =
+    cmsHero.headlinePrefix ||
     (content as any)?.headlineLine1 ||
     (title ? title.split('.')[0] + (title.includes('.') ? '.' : '') : 'Personalized Learning.');
   const headlineLine2 =
+    cmsHero.headlineHighlight ||
     (content as any)?.headlineLine2Gradient ||
     (title && title.includes('.') ? title.split('.').slice(1).join('.').trim() : title ? '' : 'Real Academic Results.');
   const subtitle =
+    cmsHero.subtitle ||
     content?.subtitle ||
     'Live 1-on-1 and micro-batch tuition with top 5% verified mentors, Dual SmartBoard tools, and 365-day class recordings.';
 

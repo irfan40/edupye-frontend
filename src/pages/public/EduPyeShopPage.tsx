@@ -23,6 +23,7 @@ import { LandingNavbar } from '../landing/LandingNavbar';
 import { FinalCtaAndFooter } from '../landing/FinalCtaAndFooter';
 import { DemoModal } from '../landing/DemoModal';
 import { publicLinksConfig } from '../../config/publicLinks';
+import { useSiteContent, resolveCmsAssetUrl } from '../../context/SiteContentContext';
 
 type ShopCategory =
   | 'All Products'
@@ -334,6 +335,23 @@ function getCategoryIcon(category: ShopProduct['category']) {
 }
 
 export const EduPyeShopPage: React.FC = () => {
+  const cmsShop = useSiteContent('shop_products', {
+    bannerTitle: 'SmartBoard Gear, Study Kits & STEM Essentials',
+    bannerSubtitle:
+      'Tutor-tested pen tablets, board-aligned workbooks, robotics kits, and printable mind-maps shipped across India and GCC.',
+    products: SHOP_PRODUCTS,
+  });
+  const globalCms = useSiteContent('global_settings', {
+    whatsappNumber: publicLinksConfig.whatsappNumber,
+  });
+  const activeProducts: ShopProduct[] = (cmsShop.products || SHOP_PRODUCTS)
+    .filter((p: any) => p && p.inStock !== false)
+    .map((p: any) => ({
+      ...p,
+      image: resolveCmsAssetUrl(p.image) || p.image,
+      specs: Array.isArray(p.specs) ? p.specs : [],
+    }));
+
   const [demoModalOpen, setDemoModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ShopCategory>('All Products');
@@ -350,7 +368,7 @@ export const EduPyeShopPage: React.FC = () => {
   const [orderConfirmedId, setOrderConfirmedId] = useState<string | null>(null);
 
   const filteredProducts = useMemo(() => {
-    return SHOP_PRODUCTS.filter((p) => {
+    return activeProducts.filter((p) => {
       const matchesCat =
         selectedCategory === 'All Products' || p.category === selectedCategory;
       const q = searchQuery.trim().toLowerCase();
@@ -361,7 +379,7 @@ export const EduPyeShopPage: React.FC = () => {
         p.shortDesc.toLowerCase().includes(q);
       return matchesCat && matchesSearch;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [activeProducts, searchQuery, selectedCategory]);
 
   const totalItems = useMemo(
     () => cart.reduce((sum, item) => sum + item.quantity, 0),
@@ -426,7 +444,7 @@ export const EduPyeShopPage: React.FC = () => {
     )}\nName: ${customerName || 'Not provided'}\nPhone: ${
       customerPhone || 'Not provided'
     }\nCity/Pincode: ${deliveryCity || 'Not provided'}\nPayment: ${paymentPref}`;
-    return `https://wa.me/${publicLinksConfig.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+    return `https://wa.me/${globalCms.whatsappNumber || publicLinksConfig.whatsappNumber}?text=${encodeURIComponent(msg)}`;
   };
 
   return (
