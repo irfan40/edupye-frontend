@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Globe, Trophy, Search, ChevronDown, Clock, Calendar, Bookmark, Star, AlertTriangle,
-  Send, MessageSquare, BookOpen, Mic, Video, Brain, FileText,
-  CheckCircle2, Layers, TrendingUp, RotateCcw, NotebookPen, ArrowLeft, ExternalLink
+  Globe, Trophy, Search, Clock, Calendar, Bookmark,
+  MessageSquare, BookOpen, Mic, Video, Brain, FileText,
+  CheckCircle2, Layers, TrendingUp, RotateCcw, NotebookPen, ArrowLeft, ExternalLink, RefreshCw, Radio
 } from 'lucide-react';
 import userImg from '../../assets/user.png';
 import cardSmartboard from '../../assets/card-smartboard.png';
@@ -14,11 +14,17 @@ import { useToast } from '../../hooks/useToast';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 import { NativeLiveClassroom } from '../../components/classroom/NativeLiveClassroom';
+import { liveClassService } from '../../services/liveClassService';
 
-interface LiveSession {
-  id: number;
-  subject: string;
+interface LiveSessionItem {
+  _id: string;
   title: string;
+  sessionType: string;
+  status: string;
+  startedAt: string;
+  batchId?: string;
+  hostName: string;
+  participantCount: number;
 }
 
 export default function LiveClasses() {
@@ -26,27 +32,34 @@ export default function LiveClasses() {
   const toast = useToast();
 
   const [showProfileMenu, setShowProfileMenu] = useState(false);
-  const [activeLiveSession, setActiveLiveSession] = useState<LiveSession | null>(null);
+  const [activeLiveSession, setActiveLiveSession] = useState<LiveSessionItem | null>(null);
+  const [liveSessions, setLiveSessions] = useState<LiveSessionItem[]>([]);
+  const [isLoadingSessions, setIsLoadingSessions] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [manualRoomCode, setManualRoomCode] = useState('');
 
-  const [chatMessages, setChatMessages] = useState([
-    { id: 1, sender: 'Student', text: 'Hi' },
-    { id: 2, sender: 'Rahul', text: 'Good Moring' },
-    { id: 3, sender: 'Anita', text: 'Hi' },
-  ]);
-  const [chatInput, setChatInput] = useState('');
+  const fetchLiveClasses = useCallback(async () => {
+    setIsLoadingSessions(true);
+    try {
+      const res = await liveClassService.listLiveClasses();
+      if (res?.success && Array.isArray(res.sessions)) {
+        setLiveSessions(res.sessions);
+      }
+    } catch (err) {
+      console.warn('Failed to fetch active live classes:', err);
+    } finally {
+      setIsLoadingSessions(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchLiveClasses();
+  }, [fetchLiveClasses]);
 
   const [activeModal, setActiveModal] = useState<'action' | 'graphic' | null>(null);
   const [modalTitle, setModalTitle] = useState('');
   const [selectedActionLabel, setSelectedActionLabel] = useState('');
   const [selectedGraphicCard, setSelectedGraphicCard] = useState<{ title: string; img: string; desc: string } | null>(null);
-
-  const handleSendLiveMessage = () => {
-    if (!chatInput.trim()) return;
-    const msg = chatInput.trim();
-    setChatMessages((prev) => [...prev, { id: Date.now(), sender: 'You', text: msg }]);
-    setChatInput('');
-    toast.info('Message sent to Live Chat');
-  };
 
   const createActions = [
     { label: 'Chat', icon: MessageSquare },
@@ -85,11 +98,23 @@ export default function LiveClasses() {
   if (activeLiveSession) {
     return (
       <NativeLiveClassroom
-        sessionId={`class-${activeLiveSession.id}`}
-        onExit={() => setActiveLiveSession(null)}
+        sessionId={activeLiveSession._id}
+        onExit={() => {
+          setActiveLiveSession(null);
+          fetchLiveClasses();
+        }}
       />
     );
   }
+
+  const filteredSessions = liveSessions.filter((s) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      s.title.toLowerCase().includes(q) ||
+      s.hostName.toLowerCase().includes(q)
+    );
+  });
 
   return (
     <div className="flex h-full min-h-screen bg-[#f8fbfe] overflow-hidden">
@@ -170,6 +195,8 @@ export default function LiveClasses() {
               </span>
               <input
                 type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search classes..."
                 className="w-full pl-10 pr-4 py-2 border-none rounded-xl text-xs bg-[#e3edf7] text-[#264973] focus:outline-none focus:ring-2 focus:ring-[#264973]/30 font-medium"
               />
@@ -213,67 +240,136 @@ export default function LiveClasses() {
           <div className="flex-1 flex flex-col min-w-0 bg-[#f8fbfe] overflow-y-auto">
             <div className="p-4 sm:p-8 space-y-6 max-w-6xl mx-auto w-full">
               <div className="space-y-6 animate-in fade-in duration-200">
-                <div>
-                  <h1 className="text-2xl font-extrabold text-[#111827] tracking-tight">Live Class</h1>
-                  <p className="text-xs text-slate-500 font-medium mt-0.5">Enrolled Classes</p>
-                </div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h1 className="text-2xl font-extrabold text-[#111827] tracking-tight">Live Class</h1>
+                    <p className="text-xs text-slate-500 font-medium mt-0.5">
+                      Active &amp; Enrolled Live Classroom Sessions
+                    </p>
+                  </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
-                  {[1, 2, 3, 4, 5, 6].map((id) => (
-                    <div
-                      key={id}
-                      className="bg-white rounded-3xl border border-[#e2ebf4] p-6 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between relative overflow-hidden"
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                          <span className="text-slate-600 font-bold">Physics</span>
-                          <span className="flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5 text-slate-400" />
-                            Duration: 1 hour
-                          </span>
-                        </div>
-
-                        <h3 className="text-base font-extrabold text-[#111827] tracking-tight pt-1">
-                          Electric Circuits – Live Class
-                        </h3>
-
-                        <p className="text-xs text-slate-500 font-medium flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                          26 Nov, 4:00–5:00 PM
-                        </p>
-
-                        <p className="text-xs font-bold text-[#1c3352]">
-                          Instructor: Varun Reddy
-                        </p>
-                      </div>
-
-                      <div className="flex items-end justify-between pt-6">
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => {
-                              setActiveLiveSession({ id, subject: 'Physics', title: '01 Light - Reflection and Refraction' });
-                              toast.success('Joining Live Stream Classroom...');
-                            }}
-                            className="px-6 py-2.5 bg-[#1c3352] hover:bg-[#284872] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
-                          >
-                            Join
-                          </button>
-                          <button
-                            onClick={() => navigate(`/live/class-${id}`)}
-                            className="p-2.5 bg-slate-100 hover:bg-slate-200 text-[#1c3352] rounded-xl text-xs font-bold transition-colors cursor-pointer"
-                            title="Open Fullscreen Classroom"
-                          >
-                            <ExternalLink className="w-4 h-4" />
-                          </button>
-                        </div>
-
-                        <div className="w-24 h-24 shrink-0 overflow-hidden flex items-end justify-end -mb-2 -mr-2">
-                          <img src={userImg} alt="Instructor" className="w-20 h-20 object-cover rounded-2xl border border-slate-100 shadow-2xs" />
-                        </div>
-                      </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-2.5 py-1">
+                      <input
+                        type="text"
+                        value={manualRoomCode}
+                        onChange={(e) => setManualRoomCode(e.target.value)}
+                        placeholder="Enter Room ID..."
+                        className="text-xs text-slate-800 outline-none w-32 sm:w-40"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const code = manualRoomCode.trim();
+                          if (!code) {
+                            toast.error('Please enter a Room ID');
+                            return;
+                          }
+                          setActiveLiveSession({
+                            _id: code,
+                            title: `Live Room (${code})`,
+                            sessionType: 'smartboard_ad_hoc',
+                            status: 'live',
+                            startedAt: new Date().toISOString(),
+                            hostName: 'Instructor',
+                            participantCount: 1,
+                          });
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-[#1c3352] hover:bg-[#284872] text-white text-xs font-bold cursor-pointer"
+                      >
+                        Join Room
+                      </button>
                     </div>
-                  ))}
+
+                    <button
+                      type="button"
+                      onClick={fetchLiveClasses}
+                      disabled={isLoadingSessions}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#1c3352] hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isLoadingSessions ? 'animate-spin' : ''}`} />
+                      <span>Refresh</span>
+                    </button>
+                  </div>
                 </div>
+
+                {isLoadingSessions ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
+                    {[1, 2, 3].map((i) => (
+                      <div key={i} className="bg-white rounded-3xl border border-[#e2ebf4] p-6 h-52 animate-pulse" />
+                    ))}
+                  </div>
+                ) : filteredSessions.length === 0 ? (
+                  <div className="bg-white rounded-3xl border border-[#e2ebf4] p-10 text-center space-y-3">
+                    <Video className="w-10 h-10 text-slate-300 mx-auto" />
+                    <h3 className="text-base font-extrabold text-[#111827]">
+                      No live classes running right now
+                    </h3>
+                    <p className="text-xs text-slate-500 max-w-md mx-auto">
+                      When your teacher starts a live lecture or shares a room code, it will appear here automatically. You can also paste a Room ID above to join directly.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
+                    {filteredSessions.map((sess) => (
+                      <div
+                        key={sess._id}
+                        className="bg-white rounded-3xl border border-[#e2ebf4] p-6 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between relative overflow-hidden"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 font-bold text-[11px]">
+                              <Radio className="w-3 h-3 animate-pulse" />
+                              LIVE NOW
+                            </span>
+                            <span className="flex items-center gap-1 text-[11px]">
+                              <Clock className="w-3.5 h-3.5 text-slate-400" />
+                              {sess.participantCount} active
+                            </span>
+                          </div>
+
+                          <h3 className="text-base font-extrabold text-[#111827] tracking-tight pt-1 line-clamp-2">
+                            {sess.title}
+                          </h3>
+
+                          <p className="text-xs text-slate-500 font-medium flex items-center gap-1.5">
+                            <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                            Started {new Date(sess.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </p>
+
+                          <p className="text-xs font-bold text-[#1c3352]">
+                            Instructor: {sess.hostName}
+                          </p>
+                        </div>
+
+                        <div className="flex items-end justify-between pt-6">
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => {
+                                setActiveLiveSession(sess);
+                                toast.success('Joining Live Classroom...');
+                              }}
+                              className="px-6 py-2.5 bg-[#1c3352] hover:bg-[#284872] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                            >
+                              Join
+                            </button>
+                            <button
+                              onClick={() => navigate(`/live/${encodeURIComponent(sess._id)}`)}
+                              className="p-2.5 bg-slate-100 hover:bg-slate-200 text-[#1c3352] rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                              title="Open Fullscreen Classroom"
+                            >
+                              <ExternalLink className="w-4 h-4" />
+                            </button>
+                          </div>
+
+                          <div className="w-16 h-16 shrink-0 overflow-hidden flex items-end justify-end">
+                            <img src={userImg} alt="Instructor" className="w-14 h-14 object-cover rounded-2xl border border-slate-100 shadow-2xs" />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>

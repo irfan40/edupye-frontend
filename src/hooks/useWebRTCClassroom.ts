@@ -480,11 +480,17 @@ export function useWebRTCClassroom({
   // 4. WebSocket Signalling Handler
   const connectSignalling = useCallback(
     async (stream: MediaStream | null) => {
-      const token =
-        localStorage.getItem('tuition_mode_token') ||
-        localStorage.getItem('token') ||
-        localStorage.getItem('auth_token') ||
-        '';
+      const isTuitionRoute =
+        typeof window !== 'undefined' && window.location.pathname.startsWith('/tuition-mode');
+      const token = isTuitionRoute
+        ? localStorage.getItem('tuition_mode_token') ||
+          localStorage.getItem('token') ||
+          localStorage.getItem('auth_token') ||
+          ''
+        : localStorage.getItem('token') ||
+          localStorage.getItem('auth_token') ||
+          localStorage.getItem('tuition_mode_token') ||
+          '';
       if (!token) {
         setConnectionStatus('failed');
         console.error('[WebRTC] No auth token found in localStorage (checked tuition_mode_token, token, auth_token)');

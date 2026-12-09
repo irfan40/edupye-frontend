@@ -2,11 +2,17 @@ import { apiRequest } from './apiClient';
 import { LiveClassSession, WebRTCConfiguration } from '../types/webrtc';
 
 const getAuthHeaders = (): Record<string, string> => {
-  const token =
-    localStorage.getItem('tuition_mode_token') ||
-    localStorage.getItem('token') ||
-    localStorage.getItem('auth_token') ||
-    '';
+  const isTuitionRoute =
+    typeof window !== 'undefined' && window.location.pathname.startsWith('/tuition-mode');
+  const token = isTuitionRoute
+    ? localStorage.getItem('tuition_mode_token') ||
+      localStorage.getItem('token') ||
+      localStorage.getItem('auth_token') ||
+      ''
+    : localStorage.getItem('token') ||
+      localStorage.getItem('auth_token') ||
+      localStorage.getItem('tuition_mode_token') ||
+      '';
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
@@ -17,6 +23,29 @@ const getAuthHeaders = (): Record<string, string> => {
 };
 
 export const liveClassService = {
+  /**
+   * List active live classroom sessions accessible to the authenticated user
+   */
+  listLiveClasses: async (): Promise<{
+    success: boolean;
+    sessions: Array<{
+      _id: string;
+      title: string;
+      sessionType: string;
+      status: string;
+      startedAt: string;
+      batchId?: string;
+      hostName: string;
+      hostId?: string;
+      participantCount: number;
+    }>;
+  }> => {
+    return apiRequest('/live-classes', {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    });
+  },
+
   /**
    * Create or start a new live classroom session
    */

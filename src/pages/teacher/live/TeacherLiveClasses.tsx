@@ -60,8 +60,19 @@ export default function TeacherLiveClasses() {
     }
   }, []);
 
-  // Load assigned trial demo sessions
+  // Load assigned trial demo sessions (only for Tuition-authorized teachers)
+  const isTuitionTeacher = Boolean(
+    currentUser?.isTuitionTeacher ||
+      currentUser?.teachingGoal === 'tuition' ||
+      currentUser?.teacherCode ||
+      currentUser?.role === 'tuition_provider'
+  );
+
   const loadDemos = useCallback(async () => {
+    if (!isTuitionTeacher) {
+      setDemoSessions([]);
+      return;
+    }
     setIsLoadingDemos(true);
     try {
       const res = await tuitionService.getDemoSessions();
@@ -73,7 +84,7 @@ export default function TeacherLiveClasses() {
     } finally {
       setIsLoadingDemos(false);
     }
-  }, []);
+  }, [isTuitionTeacher]);
 
   useEffect(() => {
     loadClasses();
@@ -85,15 +96,18 @@ export default function TeacherLiveClasses() {
     try {
       setIsLaunching(true);
       const randomSuffix = Math.random().toString(36).substring(2, 8).toUpperCase();
-      const sessionId = `live-${Date.now().toString(36)}-${randomSuffix}`;
+      let sessionId = `live-${Date.now().toString(36)}-${randomSuffix}`;
       const title = customTitle.trim() || `${currentUser?.name || 'Teacher'}'s Live Class`;
 
-      // Create live session on backend
+      // Create live session on backend and use canonical _id
       try {
-        await liveClassService.createLiveClass({
+        const res = await liveClassService.createLiveClass({
           title,
           sessionType: 'smartboard_ad_hoc',
         });
+        if (res?.session?._id) {
+          sessionId = res.session._id;
+        }
       } catch (err) {
         console.warn('Could not persist session beforehand, entering ad-hoc room directly:', err);
       }
@@ -110,14 +124,18 @@ export default function TeacherLiveClasses() {
   const handleStartClassSectionRoom = async (cls: TeacherClassGroup) => {
     try {
       setIsLaunching(true);
-      const sessionId = `class-${cls.classSectionId}`;
+      let sessionId = `class-${cls.classSectionId}`;
       const title = `${cls.name || cls.classLevel} - ${cls.subject} Live Lecture`;
 
       try {
-        await liveClassService.createLiveClass({
+        const res = await liveClassService.createLiveClass({
           title,
           sessionType: 'class_section',
+          batchId: cls.classSectionId,
         });
+        if (res?.session?._id) {
+          sessionId = res.session._id;
+        }
       } catch (err) {
         console.warn('Could not persist session beforehand, entering section room directly:', err);
       }

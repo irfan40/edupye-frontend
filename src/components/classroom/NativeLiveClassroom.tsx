@@ -285,12 +285,14 @@ export const NativeLiveClassroom: React.FC<NativeLiveClassroomProps> = ({
           setIsWaitingForTeacher(false);
         }
 
-        // Fetch batch topic & required materials
-        tuitionService.getProgramRoster(activeSessionId).then((rosterRes) => {
-          if (isMounted && rosterRes.success && rosterRes.program) {
-            setProgramDetails(rosterRes.program);
-          }
-        }).catch((e) => console.warn('Could not load program details:', e));
+        // Fetch batch topic & required materials only when in Tuition Mode context
+        if (isTuitionContext) {
+          tuitionService.getProgramRoster(activeSessionId).then((rosterRes) => {
+            if (isMounted && rosterRes.success && rosterRes.program) {
+              setProgramDetails(rosterRes.program);
+            }
+          }).catch((e) => console.warn('Could not load program details:', e));
+        }
       } catch (err: any) {
         if (!isMounted) return;
         const errMsg = err.response?.data?.message || err.message || 'Failed to load classroom session';
@@ -298,11 +300,15 @@ export const NativeLiveClassroom: React.FC<NativeLiveClassroomProps> = ({
 
         // Auto-provision ad-hoc session if teacher
         if (isTeacherRole) {
+          const fallbackType = isTuitionContext ? 'tuition' : 'smartboard_ad_hoc';
+          const fallbackTitle = isTuitionContext
+            ? `Tuition Live: ${activeSessionId}`
+            : `Live Class: ${activeSessionId}`;
           try {
             const adHoc = await liveClassService.createLiveClass({
-              title: `Tuition Live: ${activeSessionId}`,
-              sessionType: 'tuition',
-              tuitionSessionId: activeSessionId,
+              title: fallbackTitle,
+              sessionType: fallbackType,
+              ...(isTuitionContext ? { tuitionSessionId: activeSessionId } : {}),
             });
             if (isMounted) {
               setSession(adHoc.session || null);
@@ -312,12 +318,12 @@ export const NativeLiveClassroom: React.FC<NativeLiveClassroomProps> = ({
             if (isMounted) {
               setSession({
                 _id: activeSessionId,
-                title: `Tuition Batch ${activeSessionId}`,
+                title: fallbackTitle,
                 hostId: currentUserId,
                 hostRole: 'teacher',
                 status: 'live',
-                sessionType: 'tuition',
-                tuitionSessionId: activeSessionId,
+                sessionType: fallbackType,
+                ...(isTuitionContext ? { tuitionSessionId: activeSessionId } : {}),
                 authorizedStudentIds: [],
                 settings: {
                   allowMicrophone: true,
