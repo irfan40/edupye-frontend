@@ -371,6 +371,7 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
       ctx.lineJoin = 'round';
     } else if (el.tool === 'eraser') {
       ctx.strokeStyle = '#ffffff';
+      ctx.fillStyle = '#ffffff';
       ctx.lineWidth = el.width * 3.5;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -393,9 +394,15 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
       }
     } else if ((el.tool === 'pen' || el.tool === 'highlighter' || el.tool === 'eraser') && el.points && el.points.length > 0) {
       if (el.points.length === 1) {
-        // Draw single dot
+        // Draw single dot matching live pointerDown radius
+        const dotRadius =
+          el.tool === 'highlighter'
+            ? el.width * 1.25
+            : el.tool === 'eraser'
+            ? el.width * 1.75
+            : Math.max(1, el.width / 2);
         ctx.beginPath();
-        ctx.arc(el.points[0].x, el.points[0].y, Math.max(1, el.width / 2), 0, Math.PI * 2);
+        ctx.arc(el.points[0].x, el.points[0].y, dotRadius, 0, Math.PI * 2);
         ctx.fill();
       } else {
         ctx.beginPath();
@@ -464,8 +471,8 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const container = containerRef.current;
-    const rect = container?.getBoundingClientRect();
+    const targetEl = canvasWrapperRef.current || containerRef.current;
+    const rect = targetEl?.getBoundingClientRect();
     const width = Math.floor(rect?.width || lastSizeRef.current.width || canvas.clientWidth || 800);
     const height = Math.floor(rect?.height || lastSizeRef.current.height || canvas.clientHeight || 600);
     if (width <= 0 || height <= 0) return;
@@ -511,8 +518,8 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      const container = containerRef.current;
-      const rect = container?.getBoundingClientRect();
+      const targetEl = canvasWrapperRef.current || containerRef.current;
+      const rect = targetEl?.getBoundingClientRect();
       const cssWidth = Math.floor(rect?.width || lastSizeRef.current.width || canvas.clientWidth || 800);
       const cssHeight = Math.floor(rect?.height || lastSizeRef.current.height || canvas.clientHeight || 600);
       lastSizeRef.current = { width: cssWidth, height: cssHeight };
@@ -735,21 +742,29 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
     const height = Math.floor(rect.height);
     if (width <= 0 || height <= 0) return;
 
-    // Skip resizing if dimensions are unchanged to prevent canvas context reset
-    if (lastSizeRef.current.width === width && lastSizeRef.current.height === height) {
+    const dpr = window.devicePixelRatio || 1;
+    const targetWidth = Math.floor(width * dpr);
+    const targetHeight = Math.floor(height * dpr);
+
+    // Skip resizing only if CSS dimensions AND backing store resolution (including DPR) match
+    if (
+      lastSizeRef.current.width === width &&
+      lastSizeRef.current.height === height &&
+      mainCanvas.width === targetWidth &&
+      mainCanvas.height === targetHeight
+    ) {
       return;
     }
 
     lastSizeRef.current = { width, height };
-    const dpr = window.devicePixelRatio || 1;
 
-    mainCanvas.width = Math.floor(width * dpr);
-    mainCanvas.height = Math.floor(height * dpr);
+    mainCanvas.width = targetWidth;
+    mainCanvas.height = targetHeight;
     mainCanvas.style.width = `${width}px`;
     mainCanvas.style.height = `${height}px`;
 
-    previewCanvas.width = Math.floor(width * dpr);
-    previewCanvas.height = Math.floor(height * dpr);
+    previewCanvas.width = targetWidth;
+    previewCanvas.height = targetHeight;
     previewCanvas.style.width = `${width}px`;
     previewCanvas.style.height = `${height}px`;
 
@@ -818,7 +833,7 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
     };
   }, [isOpen, isExpanded, handleResize]);
 
-  // Compute pointer position in CSS coordinates
+  // Compute pointer position mapped accurately to canvas logical coordinate space
   const getCanvasCoords = (e: React.PointerEvent<HTMLCanvasElement>): { x: number; y: number } => {
     const canvas = mainCanvasRef.current;
     if (!canvas) return { x: 0, y: 0 };
@@ -827,9 +842,14 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
       handleResize();
       rect = canvas.getBoundingClientRect();
     }
+    const dpr = window.devicePixelRatio || 1;
+    const logicalWidth = canvas.width > 0 ? canvas.width / dpr : rect.width;
+    const logicalHeight = canvas.height > 0 ? canvas.height / dpr : rect.height;
+    const scaleX = rect.width > 0 ? logicalWidth / rect.width : 1;
+    const scaleY = rect.height > 0 ? logicalHeight / rect.height : 1;
     return {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY,
     };
   };
 
@@ -1500,6 +1520,8 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
         if (mainCanvas) {
           const ctx = mainCanvas.getContext('2d');
           if (ctx) {
+            const dpr = window.devicePixelRatio || 1;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             drawElement(ctx, imgEl);
           }
         }
@@ -1589,7 +1611,7 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
       className={`relative flex flex-col h-full w-full bg-white select-none overflow-hidden touch-none ${className || ''}`}
     >
       {/* Top Floating Whiteboard Toolbar */}
-      <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 p-1.5 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl shadow-lg transition-all flex-wrap max-w-[95%]">
+      <div className="absolute top-2 sm:top-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 p-1.5 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl shadow-lg transition-all flex-nowrap overflow-x-auto no-scrollbar max-w-[calc(100%-1rem)]">
         {canDraw === false ? (
           <div className="flex items-center gap-2 px-3 py-1 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs font-semibold">
             <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
@@ -1607,7 +1629,7 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
         ) : (
           <>
             {/* Drawing & Selection Tools */}
-            <div className="flex items-center gap-1 border-r border-slate-200 pr-1.5">
+            <div className="flex items-center gap-1 border-r border-slate-200 pr-1.5 shrink-0">
               <button
                 onClick={() => handleSelectTool('select')}
                 title="Select & Move (V)"
@@ -1660,7 +1682,7 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
             </div>
 
             {/* Shapes */}
-            <div className="flex items-center gap-1 border-r border-slate-200 pr-1.5">
+            <div className="flex items-center gap-1 border-r border-slate-200 pr-1.5 shrink-0">
               <button
                 onClick={() => handleSelectTool('rect')}
                 title="Rectangle"
@@ -1703,7 +1725,7 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
             </div>
 
             {/* Color Palette */}
-            <div className="flex items-center gap-1 border-r border-slate-200 pr-1.5">
+            <div className="flex items-center gap-1 border-r border-slate-200 pr-1.5 shrink-0">
               {COLOR_PALETTE.map((c) => (
                 <button
                   key={c}
@@ -1819,7 +1841,20 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          style={{ cursor: canDraw === false ? 'default' : canvasCursor }}
+          style={{
+            cursor:
+              canDraw === false
+                ? 'default'
+                : activeTool === 'eraser'
+                ? (() => {
+                    const size = Math.max(10, Math.min(48, Math.round(strokeWidth * 3.5)));
+                    const half = Math.floor(size / 2);
+                    const r = Math.max(3, half - 1);
+                    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}' viewBox='0 0 ${size} ${size}'><circle cx='${half}' cy='${half}' r='${r}' fill='rgba(255,255,255,0.6)' stroke='%23e11d48' stroke-width='1.5'/></svg>`;
+                    return `url("data:image/svg+xml;utf8,${svg}") ${half} ${half}, crosshair`;
+                  })()
+                : canvasCursor,
+          }}
           className="absolute inset-0 w-full h-full touch-none"
         />
 
@@ -1828,34 +1863,34 @@ export const WhiteboardCanvas = forwardRef<WhiteboardCanvasRef, WhiteboardCanvas
           ref={previewCanvasRef}
           className="absolute inset-0 w-full h-full pointer-events-none touch-none"
         />
-      </div>
 
-      {/* Inline Text Input overlay when typing on board */}
-      {textInput && (
-        <div
-          style={{ position: 'absolute', left: textInput.x, top: textInput.y }}
-          className="z-30 flex items-center gap-1 bg-white p-1 rounded-lg border border-blue-400 shadow-md"
-        >
-          <input
-            autoFocus
-            type="text"
-            value={textInput.value}
-            onChange={(e) => setTextInput({ ...textInput, value: e.target.value })}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') commitText();
-              if (e.key === 'Escape') setTextInput(null);
-            }}
-            placeholder="Type note & press Enter"
-            className="text-sm px-2 py-0.5 outline-none font-bold text-slate-800"
-          />
-          <button
-            onClick={commitText}
-            className="px-2 py-0.5 bg-[#214d7d] text-white text-xs font-bold rounded"
+        {/* Inline Text Input overlay anchored inside canvasWrapperRef */}
+        {textInput && (
+          <div
+            style={{ position: 'absolute', left: textInput.x, top: textInput.y }}
+            className="z-30 flex items-center gap-1 bg-white p-1 rounded-lg border border-blue-400 shadow-md"
           >
-            Add
-          </button>
-        </div>
-      )}
+            <input
+              autoFocus
+              type="text"
+              value={textInput.value}
+              onChange={(e) => setTextInput({ ...textInput, value: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') commitText();
+                if (e.key === 'Escape') setTextInput(null);
+              }}
+              placeholder="Type note & press Enter"
+              className="text-sm px-2 py-0.5 outline-none font-bold text-slate-800"
+            />
+            <button
+              onClick={commitText}
+              className="px-2 py-0.5 bg-[#214d7d] text-white text-xs font-bold rounded"
+            >
+              Add
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 });

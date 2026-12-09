@@ -65,24 +65,24 @@ export const ClassroomControlsBar: React.FC<ClassroomControlsBarProps> = ({
 
   return (
     <>
-      <div className="h-20 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-4 sm:px-8 flex items-center justify-between z-30 select-none">
+      <div className="min-h-[68px] sm:h-20 py-2 sm:py-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-2 sm:px-8 flex items-center justify-between gap-1.5 z-30 select-none shrink-0">
         {/* Left segment: Session info / Status */}
-        <div className="flex items-center gap-3">
+        <div className="hidden sm:flex items-center gap-3 shrink-0">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-300 hidden sm:inline">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-300 hidden md:inline">
               Live Classroom
             </span>
           </div>
         </div>
 
-        {/* Center segment: Core A/V & Screen Share controls */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        {/* Center segment: Core A/V & Screen Share controls (horizontally scrollable on 360px phones) */}
+        <div className="flex items-center gap-1.5 sm:gap-3 overflow-x-auto no-scrollbar min-w-0 py-0.5">
           {/* Microphone */}
           <button
             onClick={onToggleAudio}
             title={isAudioMuted ? 'Unmute Microphone' : 'Mute Microphone'}
-            className={`min-h-[44px] min-w-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
+            className={`shrink-0 min-h-[44px] min-w-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
               isAudioMuted
                 ? 'bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 border border-rose-500/40'
                 : 'bg-slate-800 text-white hover:bg-slate-700 border border-slate-700'
@@ -95,7 +95,7 @@ export const ClassroomControlsBar: React.FC<ClassroomControlsBarProps> = ({
           <button
             onClick={onToggleVideo}
             title={isVideoMuted ? 'Turn on Camera' : 'Turn off Camera'}
-            className={`min-h-[44px] min-w-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
+            className={`shrink-0 min-h-[44px] min-w-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
               isVideoMuted
                 ? 'bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 border border-rose-500/40'
                 : 'bg-slate-800 text-white hover:bg-slate-700 border border-slate-700'
@@ -108,7 +108,7 @@ export const ClassroomControlsBar: React.FC<ClassroomControlsBarProps> = ({
           <button
             onClick={onToggleScreenShare}
             title={isScreenSharing ? 'Stop Screen Share' : 'Share Screen'}
-            className={`min-h-[44px] min-w-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
+            className={`shrink-0 min-h-[44px] min-w-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
               isScreenSharing
                 ? 'bg-sky-500 text-white ring-2 ring-sky-400/50 shadow-md'
                 : 'bg-slate-800 text-white hover:bg-slate-700 border border-slate-700'
@@ -123,7 +123,7 @@ export const ClassroomControlsBar: React.FC<ClassroomControlsBarProps> = ({
           <button
             onClick={onToggleChat}
             title="Classroom Chat"
-            className={`relative min-h-[44px] min-w-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
+            className={`shrink-0 relative min-h-[44px] min-w-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
               isChatOpen
                 ? 'bg-sky-500/20 text-sky-400 border border-sky-400/40'
                 : 'bg-slate-800 text-white hover:bg-slate-700 border border-slate-700'
@@ -141,7 +141,7 @@ export const ClassroomControlsBar: React.FC<ClassroomControlsBarProps> = ({
           <button
             onClick={onToggleParticipantList}
             title="Participants List"
-            className={`relative min-h-[44px] min-w-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
+            className={`shrink-0 relative min-h-[44px] min-w-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
               isParticipantListOpen
                 ? 'bg-sky-500/20 text-sky-400 border border-sky-400/40'
                 : 'bg-slate-800 text-white hover:bg-slate-700 border border-slate-700'
@@ -158,7 +158,7 @@ export const ClassroomControlsBar: React.FC<ClassroomControlsBarProps> = ({
             <button
               onClick={onToggleSmartBoard}
               title={isSmartBoardOpen ? "Close SmartBoard Split" : "Open SmartBoard Split"}
-              className={`min-h-[44px] min-w-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
+              className={`shrink-0 min-h-[44px] min-w-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
                 isSmartBoardOpen
                   ? 'bg-amber-500/20 text-amber-400 border border-amber-400/40'
                   : 'bg-slate-800 text-white hover:bg-slate-700 border border-slate-700'
@@ -173,7 +173,7 @@ export const ClassroomControlsBar: React.FC<ClassroomControlsBarProps> = ({
             <button
               onClick={onToggleAssessment}
               title={isHost ? "Live Quizzes, Tests & Tasks" : "Active Quizzes & Tests"}
-              className={`relative min-h-[44px] min-w-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
+              className={`shrink-0 relative min-h-[44px] min-w-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
                 isAssessmentOpen
                   ? 'bg-purple-500/20 text-purple-400 border border-purple-400/40'
                   : 'bg-slate-800 text-white hover:bg-slate-700 border border-slate-700'
@@ -190,7 +190,7 @@ export const ClassroomControlsBar: React.FC<ClassroomControlsBarProps> = ({
         </div>
 
         {/* Right segment: Leave / End buttons */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Leave Button */}
           <button
             onClick={onLeaveClass}

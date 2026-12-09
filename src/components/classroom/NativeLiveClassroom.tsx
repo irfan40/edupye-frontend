@@ -583,7 +583,7 @@ export const NativeLiveClassroom: React.FC<NativeLiveClassroomProps> = ({
   }
 
   return (
-    <div className="h-screen w-screen bg-slate-950 text-slate-100 flex flex-col overflow-hidden select-none font-sans">
+    <div className="h-[100dvh] w-full bg-slate-950 text-slate-100 flex flex-col overflow-hidden select-none font-sans">
       {/* Classroom Header Bar */}
       <header className="h-12 bg-slate-900/90 border-b border-slate-800 px-3 sm:px-4 flex items-center justify-between shrink-0 z-30 shadow-md">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -924,11 +924,11 @@ export const NativeLiveClassroom: React.FC<NativeLiveClassroomProps> = ({
             </div>
           </div>
         ) : (
-          /* Task 2: 3-Column Multi-Window Classroom Grid */
-          <div className="flex-1 flex overflow-hidden p-2 gap-2 bg-slate-950">
+          /* Task 2: 3-Column Multi-Window Classroom Grid (Stacks vertically on mobile, 3-column on lg+) */
+          <div className="flex-1 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden p-1.5 sm:p-2 gap-2 bg-slate-950 relative">
             {/* COLUMN 1 (Left Main Column): Smart Board (Top) + Teacher LMS (Bottom, Teacher-only) */}
             {(smartboardState !== 'closed' || (isHost && teacherLmsState !== 'closed')) && (
-              <div className="w-full lg:w-[38%] xl:w-[40%] flex flex-col gap-2 h-full overflow-hidden shrink-0">
+              <div className="w-full lg:w-[38%] xl:w-[40%] flex flex-col gap-2 min-h-[300px] h-[48vh] lg:h-full overflow-hidden shrink-0">
                 {/* Smart Board Window */}
                 {smartboardState !== 'closed' && (
                   <div
@@ -941,14 +941,14 @@ export const NativeLiveClassroom: React.FC<NativeLiveClassroomProps> = ({
                     }`}
                   >
                     {/* Header */}
-                    <div className="h-9 px-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between text-xs text-white shrink-0 select-none">
-                      <div className="flex items-center gap-2">
-                        <Presentation className="w-4 h-4 text-amber-400" />
-                        <span className="font-bold">Interactive SmartBoard</span>
+                    <div className="h-9 px-2.5 sm:px-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2 text-xs text-white shrink-0 select-none">
+                      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                        <Presentation className="w-4 h-4 text-amber-400 shrink-0" />
+                        <span className="font-bold truncate">Interactive SmartBoard</span>
                         {isHost ? (
                           <button
                             onClick={() => setBoardDrawingPermission(!allowStudentBoardDraw)}
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all border cursor-pointer ${
+                            className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all border cursor-pointer shrink-0 ${
                               allowStudentBoardDraw
                                 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30'
                                 : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
@@ -959,7 +959,7 @@ export const NativeLiveClassroom: React.FC<NativeLiveClassroomProps> = ({
                           </button>
                         ) : (
                           <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                            className={`px-2 py-0.5 rounded text-[10px] font-bold border shrink-0 ${
                               canDrawWhiteboard
                                 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
                                 : 'bg-amber-500/10 text-amber-300 border-amber-500/20'
@@ -968,7 +968,7 @@ export const NativeLiveClassroom: React.FC<NativeLiveClassroomProps> = ({
                             {canDrawWhiteboard ? '✏️ Drawing Enabled' : '🔒 View Only'}
                           </span>
                         )}
-                        <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                        <span className="hidden sm:inline-block px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/20 shrink-0">
                           Dual-Dock
                         </span>
                       </div>
@@ -1089,7 +1089,7 @@ export const NativeLiveClassroom: React.FC<NativeLiveClassroomProps> = ({
             )}
 
             {/* COLUMN 2 (Center Main Column): Student LMS (Top) + Video & Screen Share (Bottom) */}
-            <div className="flex-1 flex flex-col gap-2 h-full overflow-hidden min-w-[320px]">
+            <div className="flex-1 flex flex-col gap-2 min-h-[260px] lg:h-full overflow-hidden min-w-0 lg:min-w-[320px]">
               {/* EduPye LMS (Student View) Window (Top) */}
               {studentLmsState !== 'closed' && (
                 <div
@@ -1241,9 +1241,9 @@ export const NativeLiveClassroom: React.FC<NativeLiveClassroomProps> = ({
               )}
             </div>
 
-            {/* COLUMN 3 (Narrower Right Utility Column — Fixed Width ~300px–340px) */}
+            {/* COLUMN 3 (Overlay Sheet on Mobile < lg, Fixed Right Utility Column on lg+) */}
             {(isTasksOpen || isChatOpen) && (
-              <div className="w-80 xl:w-88 flex flex-col h-full shrink-0 border-l border-slate-800/90 rounded-2xl overflow-hidden shadow-2xl bg-slate-900">
+              <div className="fixed inset-x-2 top-14 bottom-20 z-40 lg:static lg:inset-auto lg:w-80 xl:w-88 flex flex-col lg:h-full shrink-0 border border-slate-800/90 lg:border-l rounded-2xl overflow-hidden shadow-2xl bg-slate-900">
                 {/* Top Panel (Tests, Quizzes, Tasks) */}
                 {isTasksOpen && (
                   <TestsQuizzesTasksPane
@@ -1297,7 +1297,7 @@ export const NativeLiveClassroom: React.FC<NativeLiveClassroomProps> = ({
 
         {/* Class Brief & People Drawer */}
         {isClassInfoOpen && (
-          <div className="w-80 sm:w-96 bg-slate-900 border-l border-slate-800 flex flex-col h-full z-40 animate-slideLeft shadow-2xl absolute right-0 top-0 bottom-0">
+          <div className="w-full sm:w-96 bg-slate-900 border-l border-slate-800 flex flex-col h-full z-40 animate-slideLeft shadow-2xl absolute right-0 top-0 bottom-0">
             <div className="p-4 border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30">
