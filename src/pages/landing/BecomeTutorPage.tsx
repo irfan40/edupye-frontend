@@ -17,6 +17,7 @@ import { tuitionService } from '../../services/tuitionService';
 import { LandingNavbar } from './LandingNavbar';
 import { FinalCtaAndFooter } from './FinalCtaAndFooter';
 import { DemoModal } from './DemoModal';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 const POPULAR_SUBJECTS = [
   'Mathematics',
@@ -83,6 +84,12 @@ export default function BecomeTutorPage() {
 
   // UI State
   const [isDemoOpen, setIsDemoOpen] = useState(false);
+  const tutorCms = useSiteContent('be_our_tutor', {
+    headline: 'Be Our Tutor.',
+    highlight: 'Teach Smart, Earn Transparently.',
+    subtitle:
+      'Deliver interactive 1:1 and small-group live sessions using our built-in WebRTC SmartBoard classroom, automatic attendance tracking, and guaranteed bi-weekly payouts.',
+  });
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submissionSuccess, setSubmissionSuccess] = useState<boolean>(false);
@@ -316,13 +323,13 @@ export default function BecomeTutorPage() {
                 <span>Join the EduPye Tuition Faculty</span>
               </div>
               <h1 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-                Be Our Tutor. <br />
+                {tutorCms.headline} <br />
                 <span className="bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent">
-                  Teach Smart, Earn Transparently.
+                  {tutorCms.highlight}
                 </span>
               </h1>
               <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-                Deliver interactive 1:1 and small-group live sessions using our built-in WebRTC SmartBoard classroom, automatic attendance tracking, and guaranteed bi-weekly payouts.
+                {tutorCms.subtitle}
               </p>
               <div className="pt-1">
                 <a

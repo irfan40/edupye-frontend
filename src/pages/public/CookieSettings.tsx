@@ -3,9 +3,15 @@ import { Link } from 'react-router-dom';
 import { Cookie, ArrowLeft, Check, ShieldCheck, Info } from 'lucide-react';
 import { EdupyeLogo } from '../../components/common/EdupyeLogo';
 import { useToast } from '../../hooks/useToast';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 export default function CookieSettings() {
   const toast = useToast();
+  const legalCms = useSiteContent('legal_policies', {
+    cookiesTitle: 'Cookie Policy & Preferences',
+    cookiesBody:
+      'EduPye uses essential cookies and local storage tokens to manage authenticated sessions, preserve your learning mode preferences, and protect against cross-site request forgery. Customize your preferences below.',
+  });
   const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
   const [preferencesEnabled, setPreferencesEnabled] = useState(true);
   const [isSaved, setIsSaved] = useState(false);
@@ -97,10 +103,10 @@ export default function CookieSettings() {
             <span>Privacy & Storage Preferences</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-            Cookie Policy & Preferences
+            {legalCms.cookiesTitle}
           </h1>
           <p className="text-sm text-slate-400 leading-relaxed">
-            EduPye uses essential cookies and local storage tokens to manage authenticated sessions, preserve your learning mode preferences, and protect against cross-site request forgery. Customize your preferences below.
+            {legalCms.cookiesBody}
           </p>
         </div>
 

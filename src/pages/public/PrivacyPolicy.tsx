@@ -3,8 +3,13 @@ import { Link } from 'react-router-dom';
 import { Shield, ArrowLeft, AlertCircle, Lock, Eye, FileText, CheckCircle2 } from 'lucide-react';
 import { EdupyeLogo } from '../../components/common/EdupyeLogo';
 import { publicLinksConfig } from '../../config/publicLinks';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 export default function PrivacyPolicy() {
+  const legalCms = useSiteContent('legal_policies', {
+    privacyTitle: 'Privacy Policy',
+    privacyBody: '',
+  });
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
       {/* Top Header */}
@@ -41,8 +46,8 @@ export default function PrivacyPolicy() {
               Notice: Legal Policy Review Pending
             </div>
             <p className="text-amber-200/90 leading-relaxed">
-              Formal organizational and jurisdictional legal terms are currently undergoing review by institutional legal counsel. 
-              The architectural summary below outlines the current technical privacy safeguards, cryptographic protections, and data minimization protocols implemented across the EduPye platform.
+              {legalCms.privacyBody ||
+                'Formal organizational and jurisdictional legal terms are currently undergoing review by institutional legal counsel. The architectural summary below outlines the current technical privacy safeguards, cryptographic protections, and data minimization protocols implemented across the EduPye platform.'}
             </p>
           </div>
         </div>

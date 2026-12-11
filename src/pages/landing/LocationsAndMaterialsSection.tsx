@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { MapPin, Globe2, ArrowRight } from 'lucide-react';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 interface LocationsAndMaterialsProps {
   onBookTrial: (programLabel: string) => void;
@@ -36,6 +37,15 @@ const ABROAD_LOCATIONS = [
 
 export const LocationsSection: React.FC<LocationsAndMaterialsProps> = ({ onBookTrial }) => {
   const [activeRegion, setActiveRegion] = useState<'kerala' | 'abroad'>('kerala');
+  const locCms = useSiteContent('landing_locations', {
+    title: 'Live 1-on-1 Tuition Across Kerala & Worldwide',
+    subtitle: 'Flexible IST, GST, GMT & EST batches matched with board-specialist mentors.',
+    keralaCities: KERALA_DISTRICTS,
+  });
+  const displayedKeralaCities =
+    Array.isArray(locCms.keralaCities) && locCms.keralaCities.length > 0
+      ? locCms.keralaCities
+      : KERALA_DISTRICTS;
 
   return (
     <section
@@ -49,10 +59,10 @@ export const LocationsSection: React.FC<LocationsAndMaterialsProps> = ({ onBookT
               Online Tuition By Location
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-              Live 1-on-1 Tuition Across Kerala &amp; Worldwide
+              {locCms.title}
             </h2>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300">
-              Flexible IST, GST, GMT &amp; EST batches matched with board-specialist mentors.
+              {locCms.subtitle}
             </p>
           </div>
 

@@ -7,6 +7,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 interface PersonalizedSectionProps {
   onOpenDemo: () => void;
@@ -222,7 +223,11 @@ export const PersonalizedLearningSection: React.FC<PersonalizedSectionProps> = (
 };
 
 export const NewsAndHighlightsSection: React.FC = () => {
-  const highlights = [
+  const blogsCms = useSiteContent('landing_blogs', {
+    title: 'News, Media & Academic Highlights',
+    items: [] as Array<{ id?: string; tag?: string; title?: string; summary?: string }>,
+  });
+  const defaultHighlights = [
     {
       source: 'Academic Milestone',
       date: '2026 Edition',
@@ -237,14 +242,24 @@ export const NewsAndHighlightsSection: React.FC = () => {
       desc: 'Dedicated time-zone synchronized batches for CBSE, SCERT, ICSE, IGCSE, and IB learners.',
       badge: 'Press & Growth',
     },
-    {
-      source: 'Research & Innovation',
-      date: 'AI + Human Mentor',
-      title: 'How EduPye Combines AI Diagnostic Analytics with Top 5% Verified Tutors',
-      desc: 'Published academic insight on closing foundational math & science gaps 2.4x faster with 1-on-1 feedback.',
-      badge: 'EduPye Research',
-    },
+      {
+        source: 'Research & Innovation',
+        date: 'AI + Human Mentor',
+        title: 'How EduPye Combines AI Diagnostic Analytics with Top 5% Verified Tutors',
+        desc: 'Published academic insight on closing foundational math & science gaps 2.4x faster with 1-on-1 feedback.',
+        badge: 'EduPye Research',
+      },
   ];
+  const highlights =
+    Array.isArray(blogsCms.items) && blogsCms.items.length > 0
+      ? blogsCms.items.map((item: { id?: string; tag?: string; title?: string; summary?: string }, i: number) => ({
+          source: defaultHighlights[i]?.source || 'EduPye News',
+          date: defaultHighlights[i]?.date || '2026 Edition',
+          title: item.title || defaultHighlights[i]?.title || '',
+          desc: item.summary || defaultHighlights[i]?.desc || '',
+          badge: item.tag || defaultHighlights[i]?.badge || 'Highlight',
+        }))
+      : defaultHighlights;
 
   return (
     <section
@@ -269,7 +284,7 @@ export const NewsAndHighlightsSection: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {highlights.map((item) => (
+          {highlights.map((item: { source: string; date: string; title: string; desc: string; badge: string }) => (
             <article
               key={item.title}
               className="rounded-2xl bg-slate-50/80 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800 p-6 flex flex-col justify-between hover:border-blue-400 dark:hover:border-blue-600 transition-all"

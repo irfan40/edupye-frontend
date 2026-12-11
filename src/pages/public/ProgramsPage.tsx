@@ -14,6 +14,7 @@ import {
 import { LandingNavbar } from '../landing/LandingNavbar';
 import { FinalCtaAndFooter } from '../landing/FinalCtaAndFooter';
 import { DemoModal } from '../landing/DemoModal';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 interface ProgramCardItem {
   title: string;
@@ -216,6 +217,14 @@ export default function ProgramsPage() {
   const [isDemoOpen, setIsDemoOpen] = useState(false);
   const [selectedProgram, setSelectedProgram] = useState<string | undefined>(undefined);
   const [activeTab, setActiveTab] = useState<string>('exam-cracker');
+  const programsCms = useSiteContent('programs_catalog', {
+    heroTitle: 'Structured Programs for Every Stage of Learning',
+    heroSubtitle:
+      'From early childhood phonics in Genius Kid to JEE/NEET Exam Cracker, 1-on-1 Subject Tuition, and future-ready AI & Robotics tracks.',
+  });
+  const globalCms = useSiteContent('global_settings', {
+    announcementText: '2026–27 1-on-1 Tuition, Exam Cracker & Genius Kid Batches Enrolling Now',
+  });
 
   useEffect(() => {
     if (window.location.hash) {
@@ -244,7 +253,7 @@ export default function ProgramsPage() {
         <span className="bg-amber-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded-full text-[11px]">
           Admissions Open
         </span>
-        <span>2026–27 1-on-1 Tuition, Exam Cracker &amp; Genius Kid Batches Enrolling Now</span>
+        <span>{globalCms.announcementText}</span>
         <button
           type="button"
           onClick={() => openEnquiry('Free Academic Counseling & Demo')}
@@ -266,11 +275,10 @@ export default function ProgramsPage() {
               <span>EduPye Academic Catalog</span>
             </div>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-              Structured Programs for{' '}
-              <span className="text-amber-400">Every Stage of Learning</span>
+              {programsCms.heroTitle}
             </h1>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              From early childhood phonics in Genius Kid to JEE/NEET Exam Cracker, 1-on-1 Subject Tuition, and future-ready AI &amp; Robotics tracks.
+              {programsCms.heroSubtitle}
             </p>
           </div>
 

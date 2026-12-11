@@ -17,6 +17,7 @@ import {
   type LandingPageContentData,
 } from '../../services/contentService';
 import { Plus, Minus, CalendarCheck, Sparkles, ArrowRight } from 'lucide-react';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 interface CategorizedFaq {
   category: 'Online Tuition' | 'SmartBoard Classes' | 'Demo Trials' | 'Fees' | 'LMS Access';
@@ -70,6 +71,17 @@ export default function LandingPage() {
   const [siteContent, setSiteContent] = useState<SiteContentData>(DEFAULT_SITE_CONTENT);
   const [landingContent, setLandingContent] = useState<LandingPageContentData>(DEFAULT_LANDING_CONTENT);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const globalCms = useSiteContent('global_settings', {
+    announcementText: '',
+    announcementCta: '',
+  });
+  const faqsCms = useSiteContent('landing_faqs', {
+    title: 'Questions, answered',
+    subtitle: "Can't find what you're looking for? Our academic counsellors are a WhatsApp message away.",
+    items: CATEGORIZED_FAQS,
+  });
+  const displayedFaqs =
+    Array.isArray(faqsCms.items) && faqsCms.items.length > 0 ? faqsCms.items : CATEGORIZED_FAQS;
 
   useEffect(() => {
     Promise.all([
@@ -99,9 +111,10 @@ export default function LandingPage() {
   };
 
   const showAnnouncement = landingContent.announcementBanner?.enabled ?? siteContent.announcements?.active;
-  const announcementText = landingContent.announcementBanner?.text || siteContent.announcements?.message;
+  const announcementText =
+    globalCms.announcementText || landingContent.announcementBanner?.text || siteContent.announcements?.message;
   const announcementLinkText =
-    landingContent.announcementBanner?.linkText || siteContent.announcements?.linkText || 'Explore Programs';
+    globalCms.announcementCta || landingContent.announcementBanner?.linkText || siteContent.announcements?.linkText || 'Explore Programs';
   const announcementLinkUrl =
     landingContent.announcementBanner?.linkUrl || '/programs';
 
@@ -194,18 +207,16 @@ export default function LandingPage() {
                   FAQ
                 </div>
                 <h2 className="text-3xl sm:text-4xl font-black text-slate-950 dark:text-white tracking-tight leading-[1.15]">
-                  Questions,
-                  <br />
-                  answered
+                  {faqsCms.title || 'Questions, answered'}
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs">
-                  Can&apos;t find what you&apos;re looking for? Our academic counsellors are a WhatsApp message away.
+                  {faqsCms.subtitle}
                 </p>
               </div>
 
               {/* Right Column: Clean Divider Accordion */}
               <div className="lg:col-span-8 border-t border-b border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800">
-                {CATEGORIZED_FAQS.map((faq, index) => {
+                {displayedFaqs.map((faq: any, index: number) => {
                   const isOpen = openFaqIndex === index;
                   return (
                     <div key={faq.question} className="py-5 sm:py-6">

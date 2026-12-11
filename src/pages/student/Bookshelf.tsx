@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Search, ChevronLeft, ChevronRight, Globe, Trophy,
@@ -19,15 +19,39 @@ import cardInfographics from '../../assets/card-infographics.png';
 import { useToast } from '../../hooks/useToast';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
+import { studentService } from '../../services/studentService';
 
 export default function Bookshelf() {
   const navigate = useNavigate();
   const toast = useToast();
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [realCourses, setRealCourses] = useState<any[]>([]);
+  const [realDocs, setRealDocs] = useState<any[]>([]);
+  const [loadingShelf, setLoadingShelf] = useState(true);
   const [activeModal, setActiveModal] = useState<'action' | 'graphic' | null>(null);
   const [modalTitle, setModalTitle] = useState('');
   const [selectedActionLabel, setSelectedActionLabel] = useState('');
   const [selectedGraphicCard, setSelectedGraphicCard] = useState<{ title: string; img: string; desc: string } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      studentService.getCourses().catch(() => []),
+      studentService.getDashboardData().catch(() => null),
+    ])
+      .then(([courses, dash]) => {
+        if (!active) return;
+        setRealCourses(Array.isArray(courses) ? courses : []);
+        setRealDocs(Array.isArray((dash as any)?.documents) ? (dash as any).documents : []);
+      })
+      .finally(() => {
+        if (active) setLoadingShelf(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const subjectCategories = [
     { name: 'Art', books: '516 Books', icon: Palette },
@@ -54,6 +78,34 @@ export default function Bookshelf() {
     { id: 104, title: 'History of Art', author: 'H.W. Janson', cover: bookHistoryArt },
     { id: 105, title: 'Klimt', author: 'Klimt', cover: bookKlimt },
   ];
+
+  const displayBooks = realCourses.length > 0
+    ? realCourses
+        .filter((c) => {
+          const q = searchQuery.trim().toLowerCase();
+          const matchQ = !q || (c.title || '').toLowerCase().includes(q) || (c.category || '').toLowerCase().includes(q);
+          const matchCat = selectedCategory === 'All' || (c.category || '').toLowerCase().includes(selectedCategory.toLowerCase());
+          return matchQ && matchCat;
+        })
+        .map((c, idx) => ({
+          id: c.id || c._id || idx,
+          title: c.title,
+          author: c.instructor || c.category || 'EduPye Course',
+          cover: c.thumbnail || artBooks[idx % artBooks.length].cover,
+          route: '/student/courses',
+        }))
+    : artBooks
+        .filter((b) => !searchQuery.trim() || b.title.toLowerCase().includes(searchQuery.trim().toLowerCase()))
+        .map((b) => ({ ...b, route: '/student/upload' }));
+
+  const displayDocuments = realDocs
+    .filter((d) => !searchQuery.trim() || (d.title || d.name || '').toLowerCase().includes(searchQuery.trim().toLowerCase()))
+    .map((d, idx) => ({
+      id: d.id || d._id || idx,
+      title: d.title || d.name || 'Study Material',
+      author: d.subject || d.type || 'Uploaded Material',
+      cover: historyBooks[idx % historyBooks.length].cover,
+    }));
 
   const createActions = [
     { label: 'Chat', icon: MessageSquare },
@@ -193,7 +245,10 @@ export default function Bookshelf() {
                     return (
                       <div
                         key={`${cat.name}-${idx}`}
-                        onClick={() => toast.info(`Filtered by ${cat.name}`)}
+                        onClick={() => {
+                          setSelectedCategory((prev) => (prev === cat.name ? 'All' : cat.name));
+                          toast.info(`Filtered by ${cat.name}`);
+                        }}
                         className="bg-[#dbeafe] hover:bg-[#cbe2fc] p-3 rounded-xl flex flex-col items-center justify-center text-center cursor-pointer transition-all shadow-2xs group"
                       >
                         <CatIcon className="w-6 h-6 text-[#1c3352] stroke-[2] group-hover:scale-110 transition-transform mb-1.5" />
@@ -214,7 +269,9 @@ export default function Bookshelf() {
 
               <div className="space-y-4 pt-2">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-extrabold text-[#111827] tracking-tight">Art</h2>
+                  <h2 className="text-xl font-extrabold text-[#111827] tracking-tight">
+                    {realCourses.length > 0 ? 'Your Courses & Books' : 'Recommended Books'}
+                  </h2>
                   <div className="flex items-center gap-1.5">
                     <button className="w-7 h-7 bg-[#dbeafe] text-[#1c3352] hover:bg-[#cbe2fc] rounded-md flex items-center justify-center cursor-pointer transition-colors">
                       <ChevronLeft className="w-4 h-4" />
@@ -226,12 +283,12 @@ export default function Bookshelf() {
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-                  {artBooks.map((book) => (
+                  {(loadingShelf ? artBooks : displayBooks).map((book: any) => (
                     <div
                       key={book.id}
                       onClick={() => {
                         toast.info(`Opened ${book.title}`);
-                        navigate('/student/upload');
+                        navigate(book.route || '/student/courses');
                       }}
                       className="group cursor-pointer space-y-2"
                     >
@@ -249,7 +306,9 @@ export default function Bookshelf() {
 
               <div className="space-y-4 pt-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-extrabold text-[#111827] tracking-tight">History</h2>
+                  <h2 className="text-xl font-extrabold text-[#111827] tracking-tight">
+                    {displayDocuments.length > 0 ? 'Your Study Materials' : 'History & Reference'}
+                  </h2>
                   <div className="flex items-center gap-1.5">
                     <button className="w-7 h-7 bg-[#dbeafe] text-[#1c3352] hover:bg-[#cbe2fc] rounded-md flex items-center justify-center cursor-pointer transition-colors">
                       <ChevronLeft className="w-4 h-4" />
@@ -261,7 +320,7 @@ export default function Bookshelf() {
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-                  {historyBooks.map((book) => (
+                  {(displayDocuments.length > 0 ? displayDocuments : historyBooks).map((book) => (
                     <div
                       key={book.id}
                       onClick={() => {

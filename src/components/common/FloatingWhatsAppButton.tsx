@@ -1,11 +1,15 @@
 import React from 'react';
 import { publicLinksConfig } from '../../config/publicLinks';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 export const FloatingWhatsAppButton: React.FC = () => {
+  const globalCms = useSiteContent('global_settings', {
+    whatsappNumber: publicLinksConfig.whatsappNumber,
+  });
   const message = encodeURIComponent(
     'Hi EduPye! I would like to know more about your programs and online tuition.'
   );
-  const whatsappUrl = `https://wa.me/${publicLinksConfig.whatsappNumber}?text=${message}`;
+  const whatsappUrl = `https://wa.me/${globalCms.whatsappNumber || publicLinksConfig.whatsappNumber}?text=${message}`;
 
   return (
     <div className="fixed bottom-5 right-5 z-50 group">

@@ -9,6 +9,7 @@ import {
   ArrowRight,
   Quote,
 } from 'lucide-react';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 interface VideoSpotlightItem {
   id: string;
@@ -189,6 +190,21 @@ export const TestimonialsAndReviewsSection: React.FC = () => {
   const [activeVideo, setActiveVideo] = useState<VideoSpotlightItem | null>(null);
   const [activeVideoIndex, setActiveVideoIndex] = useState<number>(2);
   const [activeStoryIndex, setActiveStoryIndex] = useState<number>(1);
+  const testimonialsCms = useSiteContent('landing_testimonials', {
+    items: [] as Array<{ id?: string; name?: string; location?: string; quote?: string; duration?: string }>,
+  });
+  const spotlightVideos = VIDEO_SPOTLIGHT.map((v, idx) => {
+    const ov = testimonialsCms.items?.[idx];
+    return ov
+      ? {
+          ...v,
+          name: ov.name || v.name,
+          subtitle: ov.location || v.subtitle,
+          quote: ov.quote || v.quote,
+          duration: ov.duration || v.duration,
+        }
+      : v;
+  });
 
   const scrollToVideo = (index: number) => {
     const clamped = (index + VIDEO_SPOTLIGHT.length) % VIDEO_SPOTLIGHT.length;
@@ -239,7 +255,7 @@ export const TestimonialsAndReviewsSection: React.FC = () => {
             ref={videoCarouselRef}
             className="flex lg:grid lg:grid-cols-5 gap-5 overflow-x-auto lg:overflow-visible pb-3 lg:pb-0 snap-x snap-mandatory scrollbar-hide items-center"
           >
-            {VIDEO_SPOTLIGHT.map((vid, idx) => {
+            {spotlightVideos.map((vid, idx) => {
               const isHighlighted = idx === activeVideoIndex;
               return (
                 <div

@@ -3,8 +3,13 @@ import { Link } from 'react-router-dom';
 import { FileText, ArrowLeft, AlertCircle, CheckCircle, Scale, Shield } from 'lucide-react';
 import { EdupyeLogo } from '../../components/common/EdupyeLogo';
 import { publicLinksConfig } from '../../config/publicLinks';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 export default function TermsOfService() {
+  const legalCms = useSiteContent('legal_policies', {
+    termsTitle: 'Terms & Conditions of Service',
+    termsBody: '',
+  });
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
       {/* Top Header */}
@@ -41,8 +46,8 @@ export default function TermsOfService() {
               Notice: Enterprise Terms & Agreements Under Review
             </div>
             <p className="text-amber-200/90 leading-relaxed">
-              Official Master Services Agreements (MSA) and formal terms for institutional deployments are pending final legal and compliance sign-off.
-              The summary below outlines the operational acceptable use standards and platform rules governing EduPye users.
+              {legalCms.termsBody ||
+                'Official Master Services Agreements (MSA) and formal terms for institutional deployments are pending final legal and compliance sign-off. The summary below outlines the operational acceptable use standards and platform rules governing EduPye users.'}
             </p>
           </div>
         </div>
